@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Critical facilities trainer</title>
+<link rel="alternate" hreflang="nl" href="index.html"><link rel="alternate" hreflang="en" href="en.html">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Leerapp voor datacenter critical facilities: stroomketen, UPS, generatoren, koeling, veiligheid, quiz en flashcards."><meta name="x-cf" content="Een leerapp in het Nederlands voor datacenter critical facilities: de stroomketen met A- en B-kant, UPS vrijschakelen stap voor stap, middenspanning en selectiviteit, generatoren en synchroniseren, batterijen, redundantie (N+1, 2N, Tiers), koeling, blusgas, veiligheid en rekenoefeningen (kVA, kW, PUE). Met een nagemaakt UPS-scherm om af te lezen, eenvoudige uitleg en ezelsbruggetjes per onderwerp, een quiz per onderwerp, flashcards en sollicitatievragen met modelantwoorden. Donkerblauw scherm met gele, turquoise en rode accenten, als een besturingspaneel.">
+<meta name="description" content="Leerapp voor datacenter critical facilities: stroomketen, UPS, generatoren, koeling, veiligheid, quiz en flashcards."><meta name="x-cf" content="Een leerapp in het Nederlands voor datacenter critical facilities: de stroomketen met A- en B-kant, UPS vrijschakelen stap voor stap, middenspanning en selectiviteit, generatoren en synchroniseren, batterijen, redundantie (N+1, 2N, Tiers), koeling, blusgas, veiligheid en rekenoefeningen (kVA, kW, PUE). Met een nagemaakt UPS-scherm om af te lezen, eenvoudige uitleg en ezelsbruggetjes per onderwerp, een quiz per onderwerp en flashcards. Donkerblauw scherm met gele, turquoise en rode accenten, als een besturingspaneel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +51,7 @@ section{display:none;padding:22px 0 60px}section.on{display:block}
 <div class="hero">
 <div>
 <h1>Critical facilities trainer</h1>
-<p class="lead">Alles wat je moet kennen voor een critical facilities-rol: van middenspanning tot klantrack, met schema's die je kunt bedienen, oefeningen en sollicitatievragen.</p>
+<p class="lead">Alles wat je moet kennen voor een critical facilities-rol: van middenspanning tot klantrack, met schema's die je kunt bedienen en oefeningen.</p>
 <div style="font-size:14px;color:var(--mut)" id="progTxt">0 van 9 onderdelen geleerd</div>
 <div class="prog"><i id="progBar"></i></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" data-go="stroom">Begin bij de stroomketen</button><button class="btn" data-go="quiz">Doe de quiz</button></div>
@@ -558,19 +559,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.
 <div class="ctrl" style="justify-content:center"><button class="btn" id="fshuf">Schudden</button></div>
 </div></section>
 
-<style>
-details.iv{background:var(--p1);border:1px solid var(--ln);border-radius:12px;margin-bottom:10px}
-details.iv summary{padding:14px;cursor:pointer;font-family:"Red Hat Display";font-weight:500;font-size:17px;list-style:none;min-height:44px}
-details.iv summary::after{content:" +";color:var(--y)}details.iv[open] summary::after{content:" −"}
-details.iv div{padding:0 14px 14px;color:var(--mut)}
-details.iv ol{margin:6px 0;padding-left:20px}
-</style>
-<section id="sol"><div class="wrap" style="max-width:760px">
-<h2>Sollicitatievragen</h2>
-<p class="lead">Beantwoord eerst hardop, open dan het modelantwoord.</p>
-<div id="ivs"></div>
-<div class="learned"><button class="btn" data-learn="sol"></button></div>
-</div></section>
+
 
 <footer class="wrap" style="color:var(--mut);font-size:13px;padding-bottom:30px">Made by Ridocks. Algemene uitleg. De MOP en het eendraadsschema van je eigen site zijn altijd leidend.</footer>
 
@@ -578,11 +567,11 @@ details.iv ol{margin:6px 0;padding-left:20px}
 {
 const $=i=>document.getElementById(i);
 const store={get(k,d){try{const v=localStorage.getItem('cft_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cft_'+k,JSON.stringify(v))}catch(e){}}};
-const MODS=[["stroom","Stroomketen","Van net tot rack, A en B"],["ms","Middenspanning","MS, trafo, selectiviteit"],["gen","Generatoren en ATS","Synchroniseren, tests, diesel"],["ups","UPS vrijschakelen","Stap voor stap + oefening"],["scherm","Scherm aflezen","Oefen met een echt UPS-scherm"],["bat","Batterijen","VRLA, Li-ion, metingen"],["red","Redundantie","N+1, 2N, Tiers"],["koel","Koeling","Chiller, CRAH, ASHRAE"],["brand","Brand en blussen","IG-55, BMS vs BMI"],["veilig","Veiligheid","5 regels, LOTO, MOP"],["reken","Rekenen en KPI's","kVA, kW, PUE, belasting"],["ezel","Ezelsbruggetjes","Alles op één plek"],["quiz","Quiz","Vragen per onderwerp"],["flash","Flashcards","Begrippen"],["sol","Sollicitatie","Modelantwoorden"]];
+const MODS=[["stroom","Stroomketen","Van net tot rack, A en B"],["ms","Middenspanning","MS, trafo, selectiviteit"],["gen","Generatoren en ATS","Synchroniseren, tests, diesel"],["ups","UPS vrijschakelen","Stap voor stap + oefening"],["scherm","Scherm aflezen","Oefen met een echt UPS-scherm"],["bat","Batterijen","VRLA, Li-ion, metingen"],["red","Redundantie","N+1, 2N, Tiers"],["koel","Koeling","Chiller, CRAH, ASHRAE"],["brand","Brand en blussen","IG-55, BMS vs BMI"],["veilig","Veiligheid","5 regels, LOTO, MOP"],["reken","Rekenen en KPI's","kVA, kW, PUE, belasting"],["ezel","Ezelsbruggetjes","Alles op één plek"],["quiz","Quiz","Vragen per onderwerp"],["flash","Flashcards","Begrippen"]];
 let learned=store.get('learned',{});
 function renderNav(){
  const cur=(location.hash||'#home').slice(1);
- $('nav').innerHTML=[["home","Start"]].concat(MODS).map(m=>`<a href="#${m[0]}" class="${m[0]==cur?'on':''}">${m[1]}${learned[m[0]]?'<span class="ok">✓</span>':''}</a>`).join('');
+ $('nav').innerHTML=[["home","Start"]].concat(MODS).map(m=>`<a href="#${m[0]}" class="${m[0]==cur?'on':''}">${m[1]}${learned[m[0]]?'<span class="ok">✓</span>':''}</a>`).join('')+`<a href="en.html${location.hash}" lang="en" style="border:1px solid var(--ln)">EN</a>`;
  $('mods').innerHTML=MODS.map(m=>`<button class="mod ${learned[m[0]]?'done':''}" data-go="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('');
  const n=MODS.filter(m=>learned[m[0]]).length;
  $('progTxt').textContent=n+' van '+MODS.length+' onderdelen geleerd';$('progBar').style.width=(n/MODS.length*100)+'%';
@@ -760,7 +749,7 @@ const IV=[["Het net valt uit. Wat gebeurt er, van begin tot eind?",["De online U
 ["Hoe schakel je een UPS vrij voor onderhoud?",["BMS checken en MOP klaar.","UPS naar statische bypass (scherm).","Onderhoudsbypass dicht (hand).","Uitgang open.","Ingangen open.","Batterijzekeringen trekken.","LOTO, wachten tot de condensatoren ontladen zijn, meten. Dan pas werken."]],
 ["Wat is een MOP en waarom is die belangrijk?",["Method of Procedure: stappenplan voor eenmalig gepland werk met risico.","Erin: welke stap, volgorde, wie wat doet, risico's en een back-out plan.","Belangrijk omdat één verkeerde schakeling klanten zonder stroom kan zetten; het hangt dan niet af van iemands geheugen.","Naast de MOP heb je SOP's voor routine en EOP's voor noodgevallen."]],
 ["Noem de vijf veiligheidsregels.",["Vrijschakelen.","Beveiligen tegen herinschakelen (LOTO).","Spanningsloosheid controleren.","Aarden en kortsluiten.","Afschermen van delen die nog onder spanning staan."]]];
-$('ivs').innerHTML=IV.map(q=>`<details class="iv"><summary>${q[0]}</summary><div><ol>${q[1].map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`).join('');
+if($('ivs'))$('ivs').innerHTML=IV.map(q=>`<details class="iv"><summary>${q[0]}</summary><div><ol>${q[1].map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`).join('');
 
 FC.push(["Selectiviteit","Alleen de beveiliging direct boven de fout schakelt af; de rest blijft draaien."],["Gietharstrafo","Droge trafo zonder olie; minder brandrisico binnen."],["Dyn11","Veelgebruikte trafoschakeling: driehoek primair, ster met nul secundair."],["NEN 3840","Norm voor bedrijfsvoering van hoogspanningsinstallaties (ook MS). Aparte aanwijzing nodig."],["STS","Static transfer switch: schakelt single-corded apparatuur in milliseconden tussen A en B."],["Open transition","ATS eerst los, dan aan: korte onderbreking."],["Closed transition","ATS kort parallel: geen onderbreking. Vereist synchronisatie."],["Synchroniseren","Spanning, frequentie en fasehoek gelijk maken vóór parallel schakelen."],["Load sharing","Generatoren verdelen de last eerlijk over elkaar."],["Wet stacking","Onverbrande brandstof en roet door lang licht belast draaien."],["Fuel polishing","Diesel filteren om water en vuil te verwijderen."],["Startaccu","Accu die de generator start; meest voorkomende oorzaak van niet starten."],["VRLA","Gesloten loodaccu, onderhoudsvrij, 12 V-blokken van 6 cellen."],["Druklading (float)","Continue laadspanning, ±2,27 V per cel."],["Impedantiemeting","Meting per blok zonder ontladen; vindt zwakke blokken."],["Capaciteitstest","Gecontroleerd ontladen om de echte autonomie te bepalen."],["Thermal runaway","Kettingreactie van oververhitting in een (Li-ion) batterij."],["Eco-modus","UPS laat stroom normaal via de bypass lopen; minder bescherming."],["ASHRAE","Richtlijn: aanbevolen inlaattemperatuur servers 18–27 °C."],["CRAC","Koelunit met eigen compressor en koudemiddel."],["Containment","Afgesloten koude of warme gang tegen recirculatie."],["ΔT","Temperatuurverschil, bijvoorbeeld tussen aanvoer en retour."],["PUE","Totaal energieverbruik gedeeld door IT-verbruik. 1,0 is perfect."],["kVA vs kW","kVA = U × I (schijnbaar), kW = kVA × cos φ (werkelijk)."],["cos φ","Arbeidsfactor: verhouding tussen werkelijk en schijnbaar vermogen."],["Arc flash","Lichtboog bij kortsluiting met extreme hitte en druk."],["Back-out plan","Hoe je terugkeert naar de veilige situatie als werk misgaat."],["Diesel bug","Bacteriegroei in diesel door water."]);
 fo=FC.map((_,i)=>i);
@@ -771,7 +760,7 @@ IV.push(["Een klant heeft een server met één voeding. Wat adviseer je?",["Zond
 ["Een PDU op kant A zit op 70% van zijn capaciteit. Probleem?",["Ja, als kant B ook belast is: bij uitval van B moet A alles dragen.","De regel: A + B samen mag niet meer zijn dan wat één kant aankan.","Melden en met de klant de belasting herverdelen of uitbreiden."]],
 ["Wat controleer je tijdens een dagelijkse ronde?",["BMS: openstaande alarmen.","UPS: status, load protected, batterijtemperatuur.","Generatoren: voorverwarming, brandstofniveau, startaccu's, geen alarmen.","Koeling: zaaltemperaturen, CRAH's, lekkages.","Brandmeld- en blusinstallatie in rust, niet geblokkeerd.","Deuren, containment en blanking panels; alles noteren in het logboek."]],
 ["Wat is het verschil tussen een open en closed transition ATS?",["Open: eerst los, dan aan. Korte onderbreking, die de UPS opvangt.","Closed: kort parallel, geen onderbreking, maar de generator moet eerst synchroniseren met het net."]]);
-$('ivs').innerHTML=IV.map(q=>`<details class="iv"><summary>${q[0]}</summary><div><ol>${q[1].map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`).join('');
+if($('ivs'))$('ivs').innerHTML=IV.map(q=>`<details class="iv"><summary>${q[0]}</summary><div><ol>${q[1].map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`).join('');
 
 let selOn=1,fault=null;
 const TREE=[[["h","Hoofdschakelaar","1600 A"]],[["g1","Groep 1","250 A"],["g2","Groep 2","250 A"]],[["e1","Eindgroep 1a","32 A"],["e2","Eindgroep 1b","32 A"]]];

@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critical facilities trainer</title>
+<link rel="alternate" hreflang="nl" href="index.html"><link rel="alternate" hreflang="en" href="en.html">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Learning app for data center critical facilities: power chain, UPS, generators, cooling, safety, quiz and flashcards."><meta name="x-cf" content="A learning app in English for data center critical facilities: the power chain with A and B sides, isolating a UPS step by step, medium voltage and selectivity, generators and synchronising, batteries, redundancy (N+1, 2N, Tiers), cooling, gas suppression, safety and calculations (kVA, kW, PUE). With a recreated UPS screen to read, plain-language explanations and memory tricks per topic, a quiz per topic and flashcards. Dark blue screen with yellow, turquoise and red accents, like a control panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--p1:#121d47;--p2:#1a2858;--ln:#2b3a72;--ink:#eef1fb;--mut:#a7b0d3;--y:#f7e463;--t:#4fc1c6;--r:#e8452c;--b:#3b4fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-weight:800;font-size:clamp(32px,7vw,52px)}h2{font-weight:800;font-size:clamp(26px,5vw,36px);margin-bottom:6px}h3{font-weight:500;font-size:19px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.lead{color:var(--mut);max-width:62ch;margin:6px 0 18px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p2)}
+.btn.pri{background:var(--y);color:#0b1433;border-color:var(--y);font-weight:500}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln)}
+nav .scroll{display:flex;gap:6px;padding:10px 16px;max-width:1000px;margin:0 auto;scrollbar-width:none}
+nav a{flex:none;color:var(--mut);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a.on{background:var(--y);color:#0b1433;font-weight:500}
+nav a .ok{color:var(--t)}nav a.on .ok{color:#0b1433}
+section{display:none;padding:22px 0 60px}section.on{display:block}
+.learned{margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<nav><div class="scroll" id="nav"></div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:820px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}}
+.prog{height:12px;background:var(--p2);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--t),var(--y));width:0}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:26px}
+.mod{text-align:left;background:var(--p1);border:1px solid var(--ln);border-radius:14px;padding:14px;min-height:92px;display:flex;flex-direction:column;gap:4px}
+.mod b{font-family:"Red Hat Display";font-size:17px}.mod span{color:var(--mut);font-size:14px}
+.mod.done{border-color:var(--t)}.mod.done b::after{content:"  ✓";color:var(--t)}
+</style>
+<section id="home"><div class="wrap">
+<div class="hero">
+<div>
+<h1>Critical facilities trainer</h1>
+<p class="lead">Everything you need to know for a critical facilities role: from medium voltage to the client rack, with diagrams you can operate and exercises.</p>
+<div style="font-size:14px;color:var(--mut)" id="progTxt">0 of 9 topics learned</div>
+<div class="prog"><i id="progBar"></i></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn pri" data-go="stroom">Start with the power chain</button><button class="btn" data-go="quiz">Take the quiz</button></div>
+</div>
+<div class="card" style="padding:12px"><div id="heroChain"></div></div>
+</div>
+<div class="mods" id="mods"></div>
+</div></section>
+
+<style>
+.chain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:0 8px;text-align:center}
+.nd{position:relative;border-radius:9px;padding:7px 4px;font-size:13px;line-height:1.2;margin-bottom:18px;border:1px solid var(--ln);background:var(--p2);color:var(--mut);transition:background .3s,color .3s}
+.nd small{display:block;font-size:11px;opacity:.85}
+.nd:not(.last)::after{content:"";position:absolute;left:50%;bottom:-19px;height:18px;border-left:3px solid var(--ln)}
+.nd.live{background:var(--y);color:#0b1433;border-color:var(--y)}.nd.live::after{border-color:var(--y)}
+.nd.gen{background:var(--r);color:#fff;border-color:var(--r)}.nd.gen::after{border-color:var(--r)}
+.nd.bat{background:var(--t);color:#0b1433;border-color:var(--t)}.nd.bat::after{border-color:var(--t)}
+.gcell{display:flex;align-items:center}
+.gcell .nd{width:100%;margin-bottom:18px}.gcell .nd::after{display:none}
+.rack{grid-column:1/-1;margin:0 18%}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.seg button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p1);font-size:14px}
+.seg button.on{background:var(--ink);color:#0b1433}
+.note{border-left:4px solid var(--y);padding:8px 12px;background:var(--p1);border-radius:0 10px 10px 0;margin:12px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}@media(min-width:820px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.facts{padding-left:20px;margin:6px 0}ul.facts li{margin:4px 0}
+</style>
+<section id="stroom"><div class="wrap">
+<h2>The power chain, 2N</h2>
+<p class="lead">Every client rack has two separate feeds, A and B. Pick a situation and see where the power flows.</p>
+<div class="two">
+<div>
+<div class="seg" id="scen"></div>
+<div class="card"><div id="chain"></div>
+<div class="key"><span><i style="background:var(--y)"></i>Grid</span><span><i style="background:var(--t)"></i>Battery</span><span><i style="background:var(--r)"></i>Generator</span><span><i style="background:var(--p2);border:1px solid var(--ln)"></i>No power</span></div></div>
+</div>
+<div>
+<div class="note" id="scenTxt"></div>
+<h3 style="margin-top:18px">Components</h3>
+<ul class="facts">
+<li><b>Medium voltage (MV):</b> often 10 kV from the grid operator, arriving in the MV switchgear.</li>
+<li><b>Transformer:</b> steps MV down to 400 V low voltage.</li>
+<li><b>ATS:</b> automatic transfer switch between grid and generator. Gives the start signal when the grid fails.</li>
+<li><b>UPS:</b> bridges the seconds until the generator runs. Online: power always flows through rectifier and inverter.</li>
+<li><b>Busbar → tap-off box → PDU:</b> distribution in the hall, right into the rack.</li>
+<li><b>Generators:</b> diesel, shared by A and B, often N+1, ±24 hours of fuel plus refuelling.</li>
+</ul>
+</div>
+</div>
+<h3 style="margin-top:26px">Grid failure, on a timeline</h3>
+<div class="card" style="margin-top:8px" id="tl"></div>
+<div class="learned"><button class="btn" data-learn="stroom"></button></div>
+</div></section>
+
+<style>
+.ups svg{width:100%;height:auto;display:block}
+.ups text{font:12px "Red Hat Text";fill:var(--mut)}
+.ups .bx{fill:var(--p2);stroke:var(--ln)}
+.stepbox{background:var(--p2);border-radius:12px;padding:12px 14px;min-height:110px;margin-top:8px}
+.stepbox .n{font-size:13px;color:var(--mut)}.stepbox .t{font-family:"Red Hat Display";font-weight:800;font-size:20px;margin:2px 0}
+.ctrl{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:var(--ln)}.dots i.on{background:var(--y)}
+.order{display:grid;gap:8px;margin-top:10px}
+.order button{min-height:46px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--p1)}
+.order button.ok{background:var(--t);color:#0b1433;border-color:var(--t)}
+.order button.bad{animation:shake .35s}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.picked{display:flex;flex-direction:column;gap:6px;margin-top:10px;counter-reset:s}
+.picked div{padding:6px 10px;border-radius:8px;background:var(--p2);font-size:14px;counter-increment:s}.picked div::before{content:counter(s)". ";color:var(--y)}
+</style>
+<section id="ups"><div class="wrap">
+<h2>Isolating a UPS</h2>
+<p class="lead">Memory trick: <b>screen first, then hand.</b> The orange line is the power to the client.</p>
+<div class="two">
+<div class="card ups">
+<svg viewBox="0 0 380 250" role="img" aria-label="UPS diagram with switches">
+<rect class="bx" x="4" y="130" width="42" height="40" rx="6"/><text x="25" y="154" text-anchor="middle">Grid</text>
+<rect class="bx" x="334" y="130" width="42" height="40" rx="6"/><text x="355" y="154" text-anchor="middle">Client</text>
+<path id="L_in1" d="M46 150 H56" fill="none"/><path id="L_in2" d="M56 150 H66" fill="none"/>
+<line id="S_k4" x1="66" y1="150" x2="86" y2="150" stroke-linecap="round"/><text x="76" y="180" text-anchor="middle">K4</text>
+<path id="L_r1" d="M86 150 H96" fill="none"/>
+<rect id="B_rect" class="bx" x="96" y="136" width="48" height="28" rx="4"/><text x="120" y="154" text-anchor="middle">AC→DC</text>
+<path id="L_dc" d="M144 150 H176" fill="none"/><path id="L_bat1" d="M160 150 V178" fill="none"/>
+<line id="S_bat" x1="160" y1="178" x2="160" y2="196" stroke-linecap="round"/><text x="174" y="186">Fuses</text>
+<path id="L_bat2" d="M160 196 V206" fill="none"/>
+<rect id="B_bat" class="bx" x="128" y="206" width="64" height="26" rx="4"/><text x="160" y="223" text-anchor="middle">Battery</text>
+<rect id="B_inv" class="bx" x="176" y="136" width="48" height="28" rx="4"/><text x="200" y="154" text-anchor="middle">DC→AC</text>
+<path id="L_inv" d="M224 150 H240" fill="none"/>
+<line id="S_q1" x1="240" y1="150" x2="260" y2="150" stroke-linecap="round"/><text x="250" y="180" text-anchor="middle">Q1</text>
+<path id="L_out" d="M260 150 H334" fill="none"/>
+<path id="L_b1" d="M56 150 V95 H72" fill="none"/>
+<line id="S_k6" x1="72" y1="95" x2="92" y2="95" stroke-linecap="round"/><text x="82" y="84" text-anchor="middle">K6</text>
+<path id="L_b2" d="M92 95 H112" fill="none"/>
+<rect id="B_st" class="bx" x="112" y="83" width="84" height="24" rx="4"/><text id="T_st" x="154" y="99" text-anchor="middle">Static: off</text>
+<path id="L_b3" d="M196 95 H232 V150" fill="none"/>
+<path id="L_q2a" d="M25 130 V40 H170" fill="none"/>
+<line id="S_q2" x1="170" y1="40" x2="190" y2="40" stroke-linecap="round"/><text x="180" y="29" text-anchor="middle">Q2</text>
+<path id="L_q2b" d="M190 40 H355 V130" fill="none"/>
+<g id="locks"></g>
+</svg>
+<div class="stepbox"><div class="n" id="sn"></div><div class="t" id="stt"></div><div id="sd" style="color:var(--mut);font-size:15px"></div></div>
+<div class="ctrl"><button class="btn" id="pv">← Previous</button><div class="dots" id="sdots"></div><button class="btn pri" id="nx">Next →</button></div>
+</div>
+<div>
+<h3>Practise the order</h3>
+<p style="color:var(--mut);margin:4px 0">Tap the steps in the right order.</p>
+<div class="picked" id="picked"></div>
+<div class="order" id="order"></div>
+<div id="orderMsg" style="margin-top:10px;min-height:24px"></div>
+<button class="btn" id="orderReset" style="margin-top:6px">Shuffle again</button>
+<div class="note" style="margin-top:18px"><b>Busbar A under maintenance?</b> Then you do not put the UPS in bypass. You switch off the output breaker to busbar A in the UPS distribution board, after checking that B can carry the whole load. Then LOTO and testing.</div>
+<div class="note" style="border-color:var(--r)"><b>Pitfall:</b> the battery. Even without the grid, the DC bus stays at ±544 V until the fuses are out. Capacitors stay charged for a while after switching off.</div>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="ups"></button></div>
+</div></section>
+
+<style>
+.lvl{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.lvl b{font-family:"Red Hat Display";font-size:20px}.lvl span{color:var(--mut);font-size:14px}
+.sq{display:flex;gap:4px;flex-wrap:nowrap}.sq i{width:14px;height:14px;border-radius:3px;background:var(--t)}.sq i.r{background:transparent;border:2px dashed var(--y)}.sq i.gap{background:none;width:6px}
+.lvl.me{background:var(--p2);border-radius:10px;padding:10px}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:10px}
+.tier{border-radius:12px;padding:12px;background:var(--p1);border:1px solid var(--ln)}.tier b{font-family:"Red Hat Display";font-size:18px;display:block}
+.tier .bar{height:8px;border-radius:9px;background:var(--y);margin:8px 0}
+</style>
+<section id="red"><div class="wrap">
+<h2>Redundancy and Tiers</h2>
+<p class="lead">Example: the load needs 2 units. Turquoise = needed, yellow dashed line = spare.</p>
+<div class="two">
+<div class="card" id="lvls"></div>
+<div>
+<h3>Tiers (Uptime Institute)</h3>
+<div class="tiers" id="tiers"></div>
+<div class="note">In Europe also <b>EN 50600</b>, availability classes 1 to 4, roughly equal to Tier I–IV.</div>
+<div class="note">Strong line for an interview: <i>"Our client power is 2N via A/B, and the generators and cooling are N+1."</i> Check that for your own site.</div>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="red"></button></div>
+</div></section>
+
+<style>
+.loop{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);grid-template-rows:auto 34px auto;align-items:center;text-align:center;gap:0}
+.lp{border-radius:12px;padding:12px 8px;font-size:14px}.lp b{display:block;font-family:"Red Hat Display";font-size:17px}
+.cold{background:var(--b);color:#fff}.warm{background:var(--r);color:#fff}.neu{background:var(--p2);border:1px solid var(--ln)}
+.ar{font-size:22px;color:var(--mut)}
+</style>
+<section id="koel"><div class="wrap">
+<h2>Cooling</h2>
+<p class="lead">Heat from the racks goes via air into water, and via the water outside.</p>
+<div class="two">
+<div class="card">
+<div class="loop">
+<div class="lp neu"><b>Chiller on the roof</b>cools water, with outside air and compressors</div><div class="ar">→</div><div class="lp cold"><b>Chilled water supply</b>cold water inside, ±10–18 °C</div>
+<div class="ar">↑</div><div></div><div class="ar">↓</div>
+<div class="lp warm"><b>Return water</b>warmed water back to the roof</div><div class="ar">←</div><div class="lp neu"><b>CRAH in the hall</b>blows cold air to the racks, pulls warm air back</div>
+</div>
+<div style="display:flex;gap:8px;margin-top:14px;text-align:center;font-size:13px">
+<div class="lp cold" style="flex:1;padding:8px">Cold aisle</div><div class="lp neu" style="flex:1;padding:8px">Rack</div><div class="lp warm" style="flex:1;padding:8px">Hot aisle</div>
+</div>
+</div>
+<div>
+<ul class="facts">
+<li><b>Free cooling:</b> in winter the chiller cools with outside air only, compressors off. Saves a lot of energy.</li>
+<li><b>Dry cooler vs chiller:</b> a dry cooler has no compressor, a chiller does. Check the rating plate.</li>
+<li><b>Adiabatic:</b> wet pads let water evaporate, so the air gets cooler.</li>
+<li><b>Indirect adiabatic cooling (AHU):</b> Outside air and inside air never mix; the heat exchanger sits inside the unit.</li>
+<li><b>Air vent:</b> removes air from the pipework, because air bubbles reduce cooling and damage pumps.</li>
+<li><b>Airflow:</b> blanking panels, closed containment and properly placed floor tiles keep cold and hot apart.</li>
+</ul>
+<div class="note"><b>High temperature in a hall?</b> 1. Scope in the BMS (one sensor or the whole hall). 2. Escalate if it keeps rising. 3. Check cooling: CRAHs or air handling units, chilled water temperature. 4. Airflow: blanking panels, tiles, containment. 5. Keep monitoring and log the incident.</div>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="koel"></button></div>
+</div></section>
+
+<style>
+.o2{display:flex;align-items:flex-end;gap:18px;height:170px;margin:10px 0}
+.o2 div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;color:var(--mut)}
+.o2 i{display:block;border-radius:8px 8px 0 0;margin-bottom:6px}
+</style>
+<section id="brand"><div class="wrap">
+<h2>Fire and suppression</h2>
+<p class="lead">Example: a gas suppression system with inert gas IG-55.</p>
+<div class="two">
+<div class="card">
+<h3>Oxygen in the room</h3>
+<div class="o2">
+<div><b style="color:var(--ink);font-size:20px">21%</b><i style="height:100%;background:var(--t)"></i>Normal air</div>
+<div><b style="color:var(--ink);font-size:20px">±12–13%</b><i style="height:60%;background:var(--y)"></i>After discharge</div>
+<div><b style="color:var(--ink);font-size:20px">&lt;15%</b><i style="height:70%;background:var(--r);opacity:.8"></i>Fire goes out</div>
+</div>
+<p style="color:var(--mut);font-size:14px;margin:0">IG-55 = 50% argon + 50% nitrogen, 200 or 300 bar. No residue, environmentally friendly. Survivable for a short time, but always evacuate first: risk of suffocation.</p>
+</div>
+<div>
+<ul class="facts">
+<li><b>BMS</b> = Building Management System (building control: cooling, temperatures, alarms).</li>
+<li><b>BMI</b> = fire alarm system (Dutch: brandmeldinstallatie). A separate system that does send signals to the BMS.</li>
+<li><b>Suppression control:</b> on detection, first an alarm, then the gas release.</li>
+<li><b>Key switch "block suppression system":</b> during work in the room, so no gas is released by accident.</li>
+<li><b>Yellow cover:</b> manual release. First check that the room is empty.</li>
+<li><b>Pink seals</b> on the cylinders: intact = nobody has touched the valve. Check the pressure gauge monthly.</li>
+</ul>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="brand"></button></div>
+</div></section>
+
+<style>
+.five{display:grid;gap:8px;counter-reset:f}
+.five div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;background:var(--p1);border:1px solid var(--ln);border-radius:12px;padding:10px;counter-increment:f}
+.five div::before{content:counter(f);font-family:"Red Hat Display";font-weight:800;font-size:22px;color:#0b1433;background:var(--y);border-radius:9px;text-align:center;line-height:40px;height:40px}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.doc{border-radius:12px;padding:12px;border-top:6px solid var(--t);background:var(--p1)}
+.doc b{font-family:"Red Hat Display";font-size:22px;display:block}
+</style>
+<section id="veilig"><div class="wrap">
+<h2>Safety and procedures</h2>
+<p class="lead">The five safety rules (NEN 3140, the Dutch version of EN 50110) and the documents a critical facilities team works with.</p>
+<div class="two">
+<div>
+<h3 style="margin-bottom:8px">Five safety rules</h3>
+<div class="five">
+<div>Switch off</div>
+<div>Secure against reclosing. This is where LOTO comes in.</div>
+<div>Verify it is dead (test)</div>
+<div>Earth and short-circuit</div>
+<div>Shield parts that are still live</div>
+</div>
+<div class="note"><b>LOTO</b> (lockout/tagout): your own lock and tag with your name and reason. Only you have the key. Three engineers = three locks. Only when everyone has removed their lock may it be switched on again.</div>
+</div>
+<div>
+<h3 style="margin-bottom:8px">Procedures</h3>
+<div class="docs">
+<div class="doc"><b>MOP</b>Method of Procedure. One-off planned work with risk: steps, order, who, risks and a back-out plan.</div>
+<div class="doc" style="border-color:var(--y)"><b>SOP</b>Standard Operating Procedure. Routine: daily round, generator test.</div>
+<div class="doc" style="border-color:var(--r)"><b>EOP</b>Emergency Operating Procedure. What to do in an emergency, such as a grid failure or a UPS fault.</div>
+</div>
+<div class="note"><b>Change request:</b> inform clients well in advance (months, a week, a day), so they can check that their equipment is on both A and B.</div>
+<div class="note"><b>Black building test:</b> actually disconnect the grid and see whether UPS, generators and ATS take over. Always with a tight script.</div>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="veilig"></button></div>
+</div></section>
+
+<style>
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:6px 0 16px}
+.flow div{flex:1 1 130px;border-radius:12px;padding:10px;background:var(--p2);border:1px solid var(--ln);font-size:13px;color:var(--mut)}
+.flow b{display:block;font-family:"Red Hat Display";font-size:16px;color:var(--ink)}
+.flow .hi{background:var(--y);border-color:var(--y);color:#0b1433}.flow .hi b{color:#0b1433}
+.tree{display:grid;gap:12px;text-align:center}
+.tree .row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.brk{min-width:96px;min-height:58px;border-radius:10px;border:2px solid var(--y);background:var(--p2);padding:6px 8px;font-size:13px}
+.brk b{display:block;font-family:"Red Hat Display";font-size:16px}
+.brk.trip{border-color:var(--r);background:var(--r);color:#fff}.brk.dead{border-color:var(--ln);color:var(--mut);opacity:.6}
+.fault{display:block;margin:4px auto 0;font-size:11px;color:var(--r)}
+</style>
+<section id="ms"><div class="wrap">
+<h2>Medium voltage and transformers</h2>
+<p class="lead">Where power enters the building, and how a fault is kept as small as possible.</p>
+<div class="flow">
+<div><b>Grid operator</b>Medium voltage, often 10 kV. Data centers often have two connections.</div>
+<div><b>MV switchgear</b>Circuit breakers and protection relays. Switching only with MV authorisation.</div>
+<div class="hi"><b>Transformer</b>10 kV to 400 V. Often Dyn11: delta primary, star with neutral secondary.</div>
+<div><b>LV main switchboard</b>400 V between phases, 230 V phase to neutral. Then ATS and UPS.</div>
+</div>
+<div class="two">
+<div class="card">
+<h3>Selectivity: tap a fault</h3>
+<p style="color:var(--mut);font-size:14px;margin:4px 0 12px">With good selectivity only the protection directly above the fault trips. The rest keeps running.</p>
+<div class="seg" id="selMode"><button class="on" data-m="1">Selective</button><button data-m="0">Not selective</button></div>
+<div class="tree" id="tree"></div>
+<div class="note" id="selTxt" style="margin-top:14px">Tap "fault here" under a breaker.</div>
+</div>
+<div>
+<ul class="facts">
+<li><b>Two MV connections:</b> if one feed from the grid operator fails, the other side stays on the grid.</li>
+<li><b>Cast resin vs oil transformer:</b> a cast resin transformer has no oil and is therefore safer inside the building. An oil transformer cools better but needs a bund and carries more fire risk.</li>
+<li><b>Transformer monitoring:</b> winding temperature. Too hot: first an alarm, then a trip.</li>
+<li><b>Short-circuit voltage (uk):</b> often around 6%. Determines how large a short-circuit current can get on the LV side, and so how heavy the breakers must be.</li>
+<li><b>Authorisation:</b> for LV you work under an NEN 3140 appointment. For medium voltage NEN 3840 applies and you need a separate appointment. Without it you do not switch MV.</li>
+<li><b>Earthing system in the building:</b> usually TN-S, with separate neutral and protective earth conductors.</li>
+</ul>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="ms"></button></div>
+</div></section>
+
+<style>
+.wave svg{width:100%;height:auto;display:block}
+input[type=range]{width:100%;accent-color:var(--y);min-height:32px}
+.tr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.tr .bar{display:flex;height:26px;border-radius:7px;overflow:hidden;font-size:11px}
+.tr .bar span{display:flex;align-items:center;justify-content:center;color:#0b1433}
+</style>
+<section id="gen"><div class="wrap">
+<h2>Generators and ATS</h2>
+<p class="lead">Generators must start within seconds and, if there are several, run perfectly in step before they may share one bus.</p>
+<div class="two">
+<div class="card wave">
+<h3>Synchronising</h3>
+<p style="color:var(--mut);font-size:14px;margin:4px 0">Two generators may only run in parallel when voltage, frequency and phase angle match. Slide the phase angle to zero.</p>
+<svg viewBox="0 0 360 140" role="img" aria-label="Two sine waves with a phase difference"><line x1="0" y1="70" x2="360" y2="70" stroke="#2b3a72"/><path id="w1" fill="none" stroke="#f7e463" stroke-width="3"/><path id="w2" fill="none" stroke="#4fc1c6" stroke-width="3"/></svg>
+<label for="ph" style="font-size:14px;color:var(--mut)">Phase difference: <b id="phv" style="color:var(--ink)">90°</b></label>
+<input type="range" id="ph" min="0" max="180" step="1" value="90">
+<div class="note" id="phTxt"></div>
+</div>
+<div>
+<h3>Open or closed transition</h3>
+<p style="color:var(--mut);font-size:14px;margin:4px 0">This is how an ATS transfers back from generator to grid.</p>
+<div class="tr"><b>Open</b><div class="bar"><span style="flex:4;background:var(--r);color:#fff">generator</span><span style="flex:1;background:var(--p2);color:var(--mut)">gap</span><span style="flex:4;background:var(--y)">grid</span></div></div>
+<div class="tr"><b>Closed</b><div class="bar"><span style="flex:4.4;background:var(--r);color:#fff">generator</span><span style="flex:.6;background:var(--t)">together</span><span style="flex:4;background:var(--y)">grid</span></div></div>
+<p style="font-size:14px;color:var(--mut)">Open: first disconnect, then connect (break-before-make). A short interruption, which the UPS covers. Closed: briefly in parallel (make-before-break), with no interruption. For that the generator must first synchronise with the grid.</p>
+</div>
+</div>
+<ul class="facts" style="margin-top:16px">
+<li><b>Pre-heating:</b> the coolant is kept warm (often around 40 °C), so the engine starts reliably and can take full load straight away.</li>
+<li><b>Starter batteries:</b> the most common reason a generator fails to start. Charging voltage and condition belong in every round.</li>
+<li><b>Fuel:</b> main tank plus day tank. Water in diesel causes bacterial growth ("diesel bug"). Hence fuel polishing (filtering) and fuel testing.</li>
+<li><b>Testing:</b> start monthly, preferably under load. Yearly with a load bank at high load.</li>
+<li><b>Wet stacking:</b> a diesel that runs at light load for long periods doesn't burn everything. Soot and unburnt fuel build up in the exhaust. A load bank test burns it off.</li>
+<li><b>Multiple generators:</b> a synchronising panel lets them run together on one bus and shares the load (load sharing). With N+1 one may drop out.</li>
+</ul>
+<div class="learned"><button class="btn" data-learn="gen"></button></div>
+</div></section>
+
+<style>
+.str{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.str b{font-family:"Red Hat Display"}
+.cells{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px}
+.cells i{aspect-ratio:1;border-radius:2px;background:var(--t);cursor:pointer}.cells i.bad{background:var(--r)}
+.tb{display:grid;grid-template-columns:70px minmax(0,1fr) 46px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.tb .bar{height:14px;border-radius:9px;background:var(--y)}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}table.cmp td,table.cmp th{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}table.cmp th{font-family:"Red Hat Display";color:var(--y)}
+</style>
+<section id="bat"><div class="wrap">
+<h2>Batteries</h2>
+<p class="lead">Example: VRLA batteries in three strings (A, B, C), each with its own fuse switch disconnector.</p>
+<div class="two">
+<div class="card">
+<h3>One string = 40 blocks in series</h3>
+<p style="color:var(--mut);font-size:14px;margin:4px 0 8px">12 V per block, 6 cells of ±2.27 V on float charge: 40 × 13.6 V ≈ 544 V. Tap a block.</p>
+<div id="strings"></div>
+<div class="note" id="batTxt">All blocks healthy.</div>
+</div>
+<div>
+<h3>Temperature and lifetime (rule of thumb)</h3>
+<div id="tbars" style="margin:8px 0 6px"></div>
+<p style="color:var(--mut);font-size:14px">Every 10 °C above 25 °C roughly halves the lifetime of a VRLA battery. That's why you cool the battery room to 20–25 °C.</p>
+</div>
+</div>
+<h3 style="margin-top:22px">VRLA or lithium-ion</h3>
+<div class="card" style="margin-top:8px"><table class="cmp stack"><thead><tr><th>Property</th><th>VRLA (lead)</th><th>Li-ion</th></tr></thead><tbody>
+<tr><td>Lifetime</td><td>Often 10-year design life, replaced earlier in practice</td><td>Often 10–15 years</td></tr>
+<tr><td>Space and weight</td><td>Large and heavy</td><td>Smaller and lighter</td></tr>
+<tr><td>Temperature</td><td>Sensitive, 20–25 °C</td><td>Tolerates more heat</td></tr>
+<tr><td>Monitoring</td><td>Measure per block</td><td>Own BMS per module</td></tr>
+<tr><td>Risk</td><td>Hydrogen gas when overcharged, swollen blocks</td><td>Thermal runaway: hard to extinguish</td></tr>
+</tbody></table></div>
+<ul class="facts" style="margin-top:14px">
+<li><b>Impedance or conductance test:</b> per block, without discharging. An outlier points to a weak block.</li>
+<li><b>Capacity test:</b> controlled discharge to find the real autonomy.</li>
+<li><b>Visual:</b> swollen or leaking blocks, corrosion on terminals, loose connections (torque).</li>
+<li><b>Working on batteries:</b> insulated tools, face shield and gloves. DC arcs don't extinguish by themselves.</li>
+</ul>
+<div class="learned"><button class="btn" data-learn="bat"></button></div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.calc label{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin:6px 0}
+.calc input{font:16px "Red Hat Text";min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--p2);color:var(--ink);width:100%}
+.res{font-family:"Red Hat Display";font-weight:800;font-size:28px;color:var(--y);margin-top:8px}
+.res small{display:block;font:14px "Red Hat Text";color:var(--mut)}
+.lbar{height:16px;border-radius:9px;background:var(--p2);overflow:hidden;margin-top:8px;display:flex}
+</style>
+<section id="reken"><div class="wrap">
+<h2>Calculations and KPIs</h2>
+<p class="lead">What you need to do with the numbers on your screens. The power calculation is filled in with example currents from a UPS screen.</p>
+<div class="calc">
+<div class="card"><h3>Power, 3 phases</h3>
+<label>Phase voltage (V)<input type="number" id="cU" value="230" step="1"></label>
+<label>Current L1 (A)<input type="number" id="cI1" value="237.3" step="0.1"></label>
+<label>Current L2 (A)<input type="number" id="cI2" value="192.8" step="0.1"></label>
+<label>Current L3 (A)<input type="number" id="cI3" value="190.5" step="0.1"></label>
+<label>cos φ<input type="number" id="cPF" value="0.95" step="0.01" min="0" max="1"></label>
+<div class="res" id="cRes"></div></div>
+<div class="card"><h3>2N load check</h3>
+<p style="font-size:14px;color:var(--mut);margin:4px 0">If one side fails, the other gets everything.</p>
+<label>Load side A (kW)<input type="number" id="nA" value="60" step="1"></label>
+<label>Load side B (kW)<input type="number" id="nB" value="55" step="1"></label>
+<label>Capacity per side (kW)<input type="number" id="nC" value="100" step="1"></label>
+<div class="lbar" id="nBar"></div><div class="res" id="nRes"></div></div>
+<div class="card"><h3>PUE</h3>
+<label>Total building (kW)<input type="number" id="pT" value="1500" step="10"></label>
+<label>IT load (kW)<input type="number" id="pI" value="1000" step="10"></label>
+<div class="res" id="pRes"></div></div>
+<div class="card"><h3>Generators N+1</h3>
+<label>Total load (kW)<input type="number" id="gL" value="1200" step="10"></label>
+<label>Per generator (kW)<input type="number" id="gP" value="500" step="10"></label>
+<div class="res" id="gRes"></div></div>
+</div>
+<ul class="facts" style="margin-top:16px">
+<li><b>kVA and kW:</b> kVA is apparent power (U × I), kW is real power. kW = kVA × cos φ.</li>
+<li><b>3 phases:</b> P = √3 × 400 V × I × cos φ, or per phase 230 V × I added up.</li>
+<li><b>PUE:</b> total energy use divided by IT energy use. 1.0 is perfect; the lower, the more efficient.</li>
+<li><b>Unbalanced phases:</b> a phase that carries much more load (like L1 in the example) is something you rebalance with new connections.</li>
+</ul>
+<div class="learned"><button class="btn" data-learn="reken"></button></div>
+</div></section>
+
+<style>
+.simple{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 20px}
+@media(min-width:820px){.simple{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.simple>div{border-radius:14px;padding:14px 16px}
+.simple .jj{background:var(--p2);border:1px solid var(--ln)}
+.simple .eb{background:var(--y);color:#0b1433}
+.simple h4{margin:0 0 6px;font-family:"Red Hat Display";font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.simple .jj p{margin:0;font-size:16px}
+.simple ul{margin:0;padding-left:18px}.simple li{margin:4px 0}
+.eblist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.eblist .card h3{margin-bottom:8px}.eblist li{margin:6px 0}
+</style>
+<section id="ezel"><div class="wrap">
+<h2>Memory tricks</h2>
+<p class="lead">All memory tricks in one place. Say them out loud a few times a day.</p>
+<div class="eblist" id="eblist"></div>
+<div class="learned"><button class="btn" data-learn="ezel"></button></div>
+</div></section>
+
+<style>
+.scr svg{width:100%;height:auto;display:block;border-radius:12px}
+.scr text{font:11px "Red Hat Text";fill:#e8eeff}
+.scr .bx text{fill:#1b2a7a}
+.scr .hs{cursor:pointer}.scr .hs:hover rect.ov,.scr .hs.on rect.ov{fill:rgba(247,228,99,.28);stroke:#f7e463;stroke-width:2}
+.scr rect.ov{fill:transparent}
+.sq2 .opts button{min-height:44px}
+</style>
+<section id="scherm"><div class="wrap">
+<h2>Reading a UPS screen</h2>
+<p class="lead">An example of a UPS screen with an online UPS in normal operation. Tap a part of the screen for an explanation, then answer the questions.</p>
+<div class="two">
+<div class="card scr">
+<svg viewBox="0 0 380 250" role="img" aria-label="Recreated UPS screen with inputs, output and battery">
+<rect x="0" y="0" width="380" height="250" rx="12" fill="#1d3fd8"/>
+<g class="hs" data-hs="status"><rect x="10" y="8" width="360" height="22" rx="11" fill="#74d3a2"/><text x="190" y="23" text-anchor="middle" style="fill:#0e3b28;font-weight:500">LOAD PROTECTED</text><rect class="ov" x="8" y="6" width="364" height="26" rx="12"/></g>
+<path d="M70 77 H180 M210 77 H240 V167 M70 167 H105 M135 167 H175 M205 167 H270 M300 167 H310 M155 167 V185 M155 207 V214" stroke="#e8eeff" stroke-width="2" fill="none"/>
+<path d="M78 77 V50 H150 M162 46 L172 56 M172 50 H263 V167" stroke="#e8eeff" stroke-width="2" fill="none"/>
+<g class="hs" data-hs="byp"><g class="bx"><rect x="8" y="40" width="62" height="74" rx="8" fill="#c9d6ff"/><text x="14" y="56">L1 229 V</text><text x="14" y="72">L2 230 V</text><text x="14" y="88">L3 231 V</text><text x="14" y="104">f 50.0 Hz</text></g><rect class="ov" x="6" y="38" width="66" height="78" rx="9"/></g>
+<g class="hs" data-hs="rin"><g class="bx"><rect x="8" y="130" width="62" height="74" rx="8" fill="#c9d6ff"/><text x="14" y="146">L1 227 V</text><text x="14" y="162">L2 230 V</text><text x="14" y="178">L3 230 V</text><text x="14" y="194">f 50.0 Hz</text></g><rect class="ov" x="6" y="128" width="66" height="78" rx="9"/></g>
+<g class="hs" data-hs="k6"><text x="120" y="70" text-anchor="middle">K6 ▸</text><rect class="ov" x="104" y="58" width="34" height="26" rx="5"/></g>
+<g class="hs" data-hs="st"><rect x="180" y="66" width="30" height="22" rx="3" fill="#7fb8f0" stroke="#e8eeff"/><path d="M182 86 L208 68" stroke="#1d3fd8"/><rect class="ov" x="177" y="63" width="36" height="28" rx="5"/></g>
+<g class="hs" data-hs="q2"><text x="157" y="42">Q2</text><rect class="ov" x="140" y="32" width="40" height="28" rx="5"/></g>
+<g class="hs" data-hs="k4"><text x="88" y="160" text-anchor="middle">K4 ▸</text><rect class="ov" x="74" y="148" width="30" height="26" rx="5"/></g>
+<g class="hs" data-hs="rect"><rect x="105" y="156" width="30" height="22" rx="3" fill="#5ec6c0" stroke="#e8eeff"/><path d="M107 176 L133 158" stroke="#1d3fd8"/><rect class="ov" x="102" y="153" width="36" height="28" rx="5"/></g>
+<g class="hs" data-hs="inv"><rect x="175" y="156" width="30" height="22" rx="3" fill="#5ec6c0" stroke="#e8eeff"/><path d="M177 176 L203 158" stroke="#1d3fd8"/><rect class="ov" x="172" y="153" width="36" height="28" rx="5"/></g>
+<g class="hs" data-hs="bat"><rect x="140" y="185" width="30" height="22" rx="3" fill="#5ec6c0" stroke="#e8eeff"/><path d="M142 205 L168 187" stroke="#1d3fd8"/><path d="M143 216 H167 M147 221 H163 M143 226 H167" stroke="#5ec6c0" stroke-width="2"/><rect class="ov" x="136" y="182" width="38" height="48" rx="5"/></g>
+<g class="hs" data-hs="k7"><text x="225" y="160" text-anchor="middle">K7</text><rect class="ov" x="214" y="148" width="22" height="26" rx="5"/></g>
+<g class="hs" data-hs="q1"><text x="252" y="160" text-anchor="middle">Q1</text><rect class="ov" x="242" y="148" width="20" height="26" rx="5"/></g>
+<g class="hs" data-hs="load"><rect x="270" y="157" width="30" height="20" rx="3" fill="#74d3a2" stroke="#e8eeff"/><text x="285" y="171" text-anchor="middle" style="fill:#0e3b28;font-size:9px">LOAD</text><rect class="ov" x="267" y="154" width="36" height="26" rx="5"/></g>
+<g class="hs" data-hs="out"><g class="bx"><rect x="310" y="40" width="62" height="190" rx="8" fill="#c9d6ff"/><text x="316" y="56">L1 231 V</text><text x="316" y="72">41,5 A</text><text x="316" y="88">16 %</text><text x="316" y="112">L2 230 V</text><text x="316" y="128">67,9 A</text><text x="316" y="144">25 %</text><text x="316" y="168">L3 229 V</text><text x="316" y="184">90,8 A</text><text x="316" y="200">33 %</text></g><rect class="ov" x="308" y="38" width="66" height="194" rx="9"/></g>
+<g class="hs" data-hs="binfo"><g class="bx"><rect x="186" y="196" width="118" height="44" rx="8" fill="#c9d6ff"/><text x="192" y="212">Ub</text><text x="226" y="212">Ib</text><text x="256" y="212">Autonomy</text><text x="192" y="230" style="font-weight:500">571 V</text><text x="226" y="230" style="font-weight:500">0,3 A</text><text x="262" y="230" style="font-weight:500">41 min</text></g><rect class="ov" x="184" y="194" width="122" height="48" rx="9"/></g>
+</svg>
+<div class="note" id="hsTxt">Tap a part of the screen.</div>
+</div>
+<div class="sq2">
+<h3>Questions about this screen</h3>
+<div style="font-size:13px;color:var(--mut);margin-top:6px" id="sqn"></div>
+<div class="q" id="sqq"></div><div class="opts" id="sqo"></div><div class="exp" id="sqe"></div>
+<div class="ctrl"><span id="sqs" style="color:var(--mut);font-size:14px"></span><button class="btn pri" id="sqnext">Next question</button></div>
+</div>
+</div>
+<div class="learned"><button class="btn" data-learn="scherm"></button></div>
+</div></section>
+
+<style>
+.q{font-family:"Red Hat Display";font-size:21px;font-weight:500;margin:8px 0 12px}
+.opts{display:grid;gap:8px}
+.opts button{min-height:48px;text-align:left;padding:10px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--p1)}
+.opts button.right{background:var(--t);color:#0b1433;border-color:var(--t)}.opts button.wrong{background:var(--r);color:#fff;border-color:var(--r)}
+.exp{margin-top:12px;color:var(--mut)}
+</style>
+<section id="quiz"><div class="wrap" style="max-width:720px">
+<h2>Quiz</h2>
+<p class="lead" id="qhead"></p>
+<div class="seg" id="qcats"></div>
+<div class="card"><div style="font-size:13px;color:var(--mut)" id="qn"></div><div class="q" id="qq"></div><div class="opts" id="qo"></div><div class="exp" id="qe"></div>
+<div class="ctrl"><span id="qs" style="color:var(--mut);font-size:14px"></span><button class="btn pri" id="qnext">Next question</button></div></div>
+</div></section>
+
+<style>
+.fc{perspective:1000px;height:240px;margin:6px 0}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.fc .f{background:var(--y);color:#0b1433;font-family:"Red Hat Display";font-weight:800;font-size:28px}
+.fc .b{background:var(--p2);border:1px solid var(--ln);transform:rotateY(180deg);font-size:17px}
+</style>
+<section id="flash"><div class="wrap" style="max-width:620px">
+<h2>Flashcards</h2>
+<p class="lead">Tap the card to flip it.</p>
+<button class="fc" id="fc" style="display:block;width:100%;border:0;background:none;padding:0" aria-label="Flip card"><div class="in"><div class="f" id="ff"></div><div class="b" id="fb"></div></div></button>
+<div class="ctrl"><button class="btn" id="fprev">← Previous</button><span id="fn" style="color:var(--mut);font-size:14px"></span><button class="btn pri" id="fnext">Next →</button></div>
+<div class="ctrl" style="justify-content:center"><button class="btn" id="fshuf">Shuffle</button></div>
+</div></section>
+
+
+
+<footer class="wrap" style="color:var(--mut);font-size:13px;padding-bottom:30px">Made by Ridocks. General explanation. The MOP and single-line diagram of your own site always take precedence.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{const v=localStorage.getItem('cft_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cft_'+k,JSON.stringify(v))}catch(e){}}};
+const MODS=[["stroom","Power chain","From grid to rack, A and B"],["ms","Medium voltage","MV, transformer, selectivity"],["gen","Generators and ATS","Synchronising, tests, diesel"],["ups","Isolating a UPS","Step by step + exercise"],["scherm","Reading the screen","Practise with a real UPS screen"],["bat","Batteries","VRLA, Li-ion, testing"],["red","Redundancy","N+1, 2N, Tiers"],["koel","Cooling","Chiller, CRAH, ASHRAE"],["brand","Fire and suppression","IG-55, BMS vs fire alarm"],["veilig","Safety","5 rules, LOTO, MOP"],["reken","Calculations and KPIs","kVA, kW, PUE, load"],["ezel","Memory tricks","Everything in one place"],["quiz","Quiz","Questions per topic"],["flash","Flashcards","Terms"]];
+let learned=store.get('learned',{});
+function renderNav(){
+ const cur=(location.hash||'#home').slice(1);
+ $('nav').innerHTML=[["home","Start"]].concat(MODS).map(m=>`<a href="#${m[0]}" class="${m[0]==cur?'on':''}">${m[1]}${learned[m[0]]?'<span class="ok">✓</span>':''}</a>`).join('')+`<a href="index.html${location.hash}" lang="nl" style="border:1px solid var(--ln)">NL</a>`;
+ $('mods').innerHTML=MODS.map(m=>`<button class="mod ${learned[m[0]]?'done':''}" data-go="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('');
+ const n=MODS.filter(m=>learned[m[0]]).length;
+ $('progTxt').textContent=n+' of '+MODS.length+' topics learned';$('progBar').style.width=(n/MODS.length*100)+'%';
+ document.querySelectorAll('[data-learn]').forEach(b=>{b.textContent=learned[b.dataset.learn]?'✓ Learned (tap to clear)':'Mark as learned';b.classList.toggle('pri',!learned[b.dataset.learn])});
+}
+function route(){
+ const id=(location.hash||'#home').slice(1);const ok=$(id)&&$(id).tagName=='SECTION'?id:'home';
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==ok));
+ renderNav();const a=document.querySelector('nav a.on');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'center'});
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const l=e.target.closest('[data-learn]');if(l){const k=l.dataset.learn;learned[k]=!learned[k];store.set('learned',learned);renderNav()}
+});
+
+const ROWS=[["Grid","MV"],["Transformer","to 400 V"],["ATS",""],["UPS",""],["Busbar",""],["Tap-off",""],["PDU",""]];
+const SC={
+ normaal:{n:"Normal",t:"Both sides on the grid. Power flows through both UPSs; the rack gets A and B.",A:"lllllll",B:"lllllll",g:0,ups:""},
+ netA:{n:"Grid A fails",t:"Grid A gone. In the first seconds the battery of UPS A supplies (turquoise). After ±10–20 s ATS A switches to the generator (red). Side B notices nothing.",A:"oogbbbb",B:"lllllll",g:1,ups:"A"},
+ netA2:{n:"…after 20 seconds",t:"Generator running, ATS A has transferred. Side A now runs on diesel; the battery recharges.",A:"ooggggg",B:"lllllll",g:1,ups:""},
+ alles:{n:"Whole grid down",t:"Both grids gone: both ATSs switch to the shared generators. That's why they are N+1.",A:"ooggggg",B:"ooggggg",g:1,ups:""},
+ ondA:{n:"Maintenance side A",t:"Side A isolated for maintenance. The rack runs entirely on B: that's concurrently maintainable.",A:"lllllll".replace(/l/g,'o'),B:"lllllll",g:0,ups:""}
+};
+function chainHTML(s){
+ const c={l:'live',o:'',g:'gen',b:'bat'};let h='';
+ ROWS.forEach((r,i)=>{
+  const a=s.A[i],b=s.B[i];
+  h+=`<div class="nd ${c[a]}">${r[0]} A${r[1]?'<small>'+r[1]+'</small>':''}</div>`;
+  h+= i==2?`<div class="gcell"><div class="nd ${s.g?'gen':''}">Generators<small>diesel</small></div></div>`:'<div></div>';
+  h+=`<div class="nd ${c[b]}">${r[0]} B${r[1]?'<small>'+r[1]+'</small>':''}</div>`;
+ });
+ h+=`<div class="nd live last rack">Client rack<small>fed via ${s.A[6]!='o'&&s.B[6]!='o'?'A + B':(s.A[6]=='o'?'B only':'A only')}</small></div>`;
+ return '<div class="chain">'+h+'</div>';
+}
+let sc='normaal';
+function renderScen(){
+ $('scen').innerHTML=Object.keys(SC).map(k=>`<button class="${k==sc?'on':''}" data-sc="${k}">${SC[k].n}</button>`).join('');
+ $('chain').innerHTML=chainHTML(SC[sc]);$('scenTxt').textContent=SC[sc].t;
+}
+$('scen').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b){sc=b.dataset.sc;renderScen()}});
+$('heroChain').innerHTML=chainHTML(SC.normaal);
+
+const TL=[["0 s","Grid fails","UPS battery takes over instantly, the client notices nothing",0,2,"var(--t)"],["0–3 s","ATS detects failure","gives the start signal to the generator",0,5,"var(--y)"],["3–15 s","Generator starts","up to speed, voltage and frequency stable",5,25,"var(--r)"],["±15 s","ATS transfers","load to the generator; battery recharges",25,30,"var(--y)"],["15 min","UPS autonomy","buffer in case a generator does not start",0,100,"var(--ln)"],["Grid returns","ATS waits","stable for a few minutes, then back; generator cools down",70,100,"var(--y)"]];
+$('tl').innerHTML=TL.map(r=>`<div style="display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0"><b style="font-family:'Red Hat Display';font-size:14px">${r[0]}</b><div><div style="font-size:14px"><b>${r[1]}</b> <span style="color:var(--mut)">${r[2]}</span></div><div style="height:8px;background:var(--p2);border-radius:9px;margin-top:4px;position:relative"><i style="position:absolute;left:${r[3]}%;width:${Math.max(r[4]-r[3],2)}%;height:100%;background:${r[5]};border-radius:9px"></i></div></div></div>`).join('');
+
+const ST=[["Normal operation","All power flows through the UPS: rectifier, inverter, Q1, client. The battery sits on the DC bus."],["Check the BMS","No alarms? Can the bypass carry the load? MOP and client notice ready? Nothing changes yet."],["Static bypass","On the screen: UPS to static bypass. The client is now on the grid via the electronic bypass. Screen first…"],["Maintenance bypass Q2 closed","By hand. Power can now go all the way around the UPS. …then hand."],["Output Q1 open","The UPS is disconnected from the client. The client now runs only via Q2."],["Inputs open","K4 (rectifier) and K6 (bypass) open: no more grid in the UPS."],["Battery off","Pull battery fuses A, B and C. Otherwise the DC bus stays at ±544 V."],["LOTO","Your own lock and tag on every switch you opened."],["Wait and test","Let the capacitors discharge, test for dead. Only then start work."]];
+let si=0;const A='#f7a531',G='#2b3a72';
+function col(ids,on){ids.forEach(id=>{const e=$(id);e.style.stroke=on?A:G;e.style.strokeWidth=on?4:2.5})}
+function sw(id,closed,vert){const e=$(id);const x1=+e.getAttribute('x1'),y1=+e.getAttribute('y1');if(vert){e.setAttribute('x2',closed?x1:x1+12);e.setAttribute('y2',closed?y1+18:y1+14)}else{e.setAttribute('x2',closed?x1+20:x1+16);e.setAttribute('y2',closed?y1:y1-12)}}
+function renderUps(){
+ const i=si,main=i<=1,st=i>=2&&i<=3,q2=i>=3;
+ col(['L_in1'],true);col(['L_in2','S_k4','L_r1','L_dc','L_inv'],main);col(['L_b1','S_k6','L_b2','L_b3'],st);col(['S_q1','L_out'],main||st);col(['L_q2a','S_q2','L_q2b'],q2);col(['L_bat1','S_bat','L_bat2'],false);
+ sw('S_k4',i<=4);sw('S_k6',i<=4);sw('S_q1',i<=3);sw('S_q2',i>=3);sw('S_bat',i<=5,1);
+ $('T_st').textContent=i>=2&&i<=4?'Static: on':'Static: off';
+ ['B_rect','B_inv','B_st','B_bat'].forEach(b=>$(b).style.fill=i>=8?'#1d6b5e':'');
+ $('locks').innerHTML=i>=7?[[60,186],[66,100],[234,186],[180,196]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="32" height="15" rx="3" fill="#e8452c"/><text x="${p[0]+16}" y="${p[1]+11}" text-anchor="middle" style="fill:#fff;font-size:11px">lock</text>`).join(''):'';
+ $('sn').textContent='Step '+i+' of 8';$('stt').textContent=ST[i][0];$('sd').textContent=ST[i][1];
+ $('sdots').innerHTML=ST.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('');
+}
+$('nx').onclick=()=>{si=(si+1)%ST.length;renderUps()};$('pv').onclick=()=>{si=(si+ST.length-1)%ST.length;renderUps()};
+const ORD=ST.slice(1).map(s=>s[0]);let pos=0,shuffled=[];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function resetOrder(){pos=0;shuffled=shuffle(ORD);$('picked').innerHTML='';$('orderMsg').textContent='';$('order').innerHTML=shuffled.map(t=>`<button>${t}</button>`).join('')}
+$('order').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ok'))return;
+ if(b.textContent==ORD[pos]){b.classList.add('ok');const d=document.createElement('div');d.textContent=ORD[pos];$('picked').appendChild(d);pos++;$('orderMsg').textContent=pos==ORD.length?'Perfect! Try it again later without the diagram.':'';
+  if(pos==ORD.length){const best=store.get('orderDone',0)+1;store.set('orderDone',best);$('orderMsg').textContent+=' ('+best+'× completed without mistakes)'}}
+ else{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');$('orderMsg').textContent='Not yet. Which step comes after "'+(pos?ORD[pos-1]:'start')+'"?'}});
+$('orderReset').onclick=resetOrder;
+
+const LV=[["N","Exactly enough, no spare","nn",""],["N+1","One spare unit","nnr",""],["N+2","Two spare units","nnrr",""],["3N/2","Load spread over 3, each ±67%","nnn",""],["2N","A + B, each 100%","nn rr","me"],["2N+1","2N plus spare","nnr rrr",""]];
+$('lvls').innerHTML=LV.map(l=>`<div class="lvl ${l[3]}"><b>${l[0]}</b><span>${l[1]}${l[3]?' <b style="font-size:13px;color:var(--y)">· common</b>':''}</span><div class="sq">${[...l[2]].map(c=>c==' '?'<i class="gap"></i>':`<i class="${c=='r'?'r':''}"></i>`).join('')}</div></div>`).join('');
+const TI=[["Tier I","N, one path",25],["Tier II","N+1 components, one path",50],["Tier III","N+1, maintenance without downtime",75],["Tier IV","Fault tolerant, usually 2N",100]];
+$('tiers').innerHTML=TI.map(t=>`<div class="tier"><b>${t[0]}</b><div class="bar" style="width:${t[2]}%"></div><span style="color:var(--mut);font-size:14px">${t[1]}</span></div>`).join('');
+
+const QZ=[
+["The grid fails. What does the client notice with an online UPS?",["Nothing, no interruption","A short dip of 10 ms","A few seconds of outage until the generator runs"],0,"The battery is already on the DC bus; the inverter just keeps supplying."],
+["Who gives the start signal to the generators?",["The UPS","The ATS or generator controller","The BMS"],1,"The ATS/generator controller sees the grid drop and starts the generator."],
+["Roughly how long until the ATS switches to the generator?",["1 second","10 to 20 seconds","5 minutes"],1,"Starting, getting up to speed and stabilising takes about 10–20 s."],
+["What is the ±15 minutes of UPS autonomy for?",["For the normal transfer time","A buffer in case a generator doesn't start","To test the battery"],1,"Normally 20 s is enough; the rest is reserve in case something goes wrong."],
+["What does the ATS do when the grid returns?",["Switch back immediately","First wait until the grid has been stable for a few minutes","Nothing, the generator keeps running"],1,"Then it transfers back and the generator runs on a little to cool down."],
+["4 generators are needed. How many are installed with N+1?",["4","5","8"],1,"N = 4 needed, +1 spare."],
+["What is 2N?",["Two spare units","Two fully separate systems that each carry everything","Twice as much battery time"],1,"Like an A/B feed, each with its own UPS and busbar."],
+["Which Tier stands for 'concurrently maintainable'?",["Tier II","Tier III","Tier IV"],1,"Tier III: maintenance without downtime. Tier IV is fault tolerant."],
+["First switching action when isolating a UPS?",["Close Q2","UPS to static bypass","Pull the battery fuses"],1,"Screen first (static), then hand (Q2)."],
+["What do you do right after the static bypass?",["Open output Q1","Close maintenance bypass Q2","Open the input"],1,"Q2 is the detour around the UPS."],
+["Why do you pull the battery fuses?",["To spare the battery","Otherwise the DC bus stays at ±544 V","Not needed if the grid is off"],1,"The battery supplies voltage, even without the grid."],
+["What is the right order at the end?",["Test, LOTO, work","LOTO, wait for capacitors, test, work","Wait, work, LOTO"],1,"First secure, then let it discharge, then test."],
+["Busbar A needs maintenance. What do you switch off?",["Put the UPS in bypass","The output breaker to busbar A","The grid on side A"],1,"Bypass leaves the busbar live; you switch off the outgoing circuit."],
+["Three engineers work on the same installation. How many locks?",["1","3","Only the supervisor's"],1,"Everyone their own lock."],
+["What is the extinguishing gas IG-55 made of?",["FM-200","50% argon, 50% nitrogen","CO₂"],1,"An inert gas: it displaces oxygen."],
+["To what oxygen level does the room drop with inert gas suppression?",["±5%","±12–13%","±18%"],1,"Too little for fire, survivable for a short time. Still evacuate first."],
+["What is the difference between the BMS and the fire alarm system (BMI)?",["The same","BMS is building control, BMI is fire detection","BMS is fire, BMI is cooling"],1,"Two separate systems; the fire alarm system does send signals to the BMS."],
+["What is a MOP?",["Daily round checklist","Step plan for one-off planned work, with a back-out plan","Emergency procedure"],1,"SOP = routine, EOP = emergency."],
+["High temperature in a hall. First step?",["Check blanking panels","Determine the scope in the BMS","Reset a CRAH straight away"],1,"One sensor or the whole hall? Then escalate, check cooling and airflow."],
+["What does an automatic air vent on a chilled water pipe do?",["Lets air out of the system","Regulates the temperature","Drains condensate"],0,"Air bubbles reduce cooling and damage pumps."]];
+"usssssssuuuvsvvvvvkk".split('').forEach((c,i)=>QZ[i][4]=c);
+QZ.push(
+["What is the voltage between two phases in the low-voltage grid?",["230 V","400 V","10 kV"],1,"Phase to phase 400 V, phase to neutral 230 V.","s"],
+["What does selectivity mean?",["All breakers trip at once","Only the protection directly above the fault trips","The heaviest breaker always trips first"],1,"That way the rest of the installation keeps running.","s"],
+["Why does a data center often have two MV connections?",["For more power","Redundancy: if one fails, the other remains","Because the grid operator requires it"],1,"Two independent feeds from the grid.","s"],
+["Advantage of a cast resin transformer inside the building?",["Cheaper","No oil, so less fire risk","Higher voltage"],1,"Oil transformers need a bund and carry more fire risk.","s"],
+["Which Dutch standard covers the operation of medium-voltage installations?",["NEN 1010","NEN 3840","NEN 2535"],1,"For LV that is NEN 3140. For MV you need a separate appointment.","v"],
+["What does an STS (static transfer switch) do?",["Starts the generator","Switches single-feed equipment between A and B within milliseconds","Measures the battery voltage"],1,"For single-corded equipment in a 2N environment.","s"],
+["A client has a server with one power supply, only on side A. What is the risk?",["None, side B takes over","During maintenance or failure of A the server goes down","The server gets too much voltage"],1,"Solution: STS or rack ATS, or a second power supply.","s"],
+["Why should one feed of a 2N rack not run above ±50% of its capacity?",["The cable gets warm","If the other side fails it must take over everything","It causes faults on the PDU"],1,"A + B together must never exceed what one side can carry.","r"],
+["What is an open transition ATS?",["First disconnect, then connect: a short interruption","Briefly in parallel, no interruption","An ATS without an enclosure"],0,"Break-before-make. The UPS covers that interruption.","s"],
+["What must match before two generators may run in parallel?",["Only the voltage","Voltage, frequency and phase angle (and phase sequence)","The fuel level"],1,"Otherwise huge currents follow when the breaker closes.","s"],
+["What is wet stacking?",["Water in the diesel tank","Unburnt fuel and soot from long periods at light load","Moisture in the generator winding"],1,"A load bank test at high load burns it off.","s"],
+["Why is a generator's coolant pre-heated?",["Only against freezing","So it starts reliably and can take full load straight away","To save fuel"],1,"Often around 40 °C.","s"],
+["What is the most common reason a generator doesn't start?",["Empty diesel tank","Starter batteries","Faulty ATS"],1,"That's why you check charging voltage and condition every round.","s"],
+["What is fuel polishing?",["Filtering diesel to remove water and dirt","Colouring diesel","Cleaning the tank"],0,"Water in diesel causes bacterial growth.","s"],
+["What frequency does the European grid run at?",["60 Hz","50 Hz","400 Hz"],1,"Generators must also be at 50 Hz before the ATS transfers.","s"],
+["How many cells are in a 12 V VRLA block?",["4","6","12"],1,"6 × 2 V nominal.","u"],
+["What is the typical float voltage per VRLA cell?",["±1,8 V","±2,27 V","±3,6 V"],1,"6 × 2.27 ≈ 13.6 V per block.","u"],
+["A DC bus sits at ±544 V. How many 12 V blocks per string?",["30","40","45"],1,"40 × 13,6 V ≈ 544 V.","u"],
+["What happens to a VRLA battery's lifetime at 35 °C instead of 25 °C?",["No change","Roughly halved","Doubled"],1,"Rule of thumb: every 10 °C above halves it.","u"],
+["Which test finds a weak block without discharging?",["Capacity test","Impedance or conductance test per block","Insulation resistance test"],1,"The capacity test does discharge.","u"],
+["Biggest risk of lithium-ion batteries?",["Hydrogen gas","Thermal runaway","Too low voltage"],1,"A chain reaction that is hard to extinguish.","u"],
+["Why is eco mode on a UPS rarely used in data centers?",["It uses more energy","In a fault it still has to transfer, so less protection","It's louder"],1,"In eco mode power normally flows via the bypass.","u"],
+["What does \"Load protected\" mean on the UPS screen?",["The load is on bypass","The load is fed via the inverter","The UPS is off"],1,"Then the power flows through the UPS.","u"],
+["The UPS is overloaded. What happens automatically?",["It switches off","It transfers to static bypass","It starts the generator"],1,"The load is then directly on the grid.","u"],
+["What inlet temperature does ASHRAE recommend for servers?",["10–15 °C","18–27 °C","28–35 °C"],1,"Higher is allowed but not recommended.","k"],
+["Where do you measure the temperature that matters for servers?",["At the ceiling","At the inlet, in the cold aisle","In the hot aisle"],1,"The server draws in air at the front.","k"],
+["What is the difference between a CRAC and a CRAH?",["None","A CRAC has its own compressor, a CRAH uses chilled water","A CRAH is only for offices"],1,"Halls with chilled water use CRAHs.","k"],
+["Why containment (an enclosed cold or hot aisle)?",["For security","To prevent hot air recirculating","For fire suppression"],1,"Cold and hot air stay separate, which saves energy.","k"],
+["Risk of humidity that is too low?",["Condensation","Static discharge","Corrosion"],1,"Too high causes condensation instead.","k"],
+["When does free cooling work?",["When the outside air is cold enough","Only in summer","When the compressors run flat out"],0,"Then the compressors can switch off.","k"],
+["What do you do with the suppression system when people work in the room?",["Nothing","Block it with the key switch","Close the cylinders"],1,"So no gas is released by accident.","v"],
+["What do you always check before a manual release?",["Whether the generator is running","Whether the room is evacuated","Whether the UPS is in bypass"],1,"With IG-55 the oxygen drops to ±12–13%.","v"],
+["When may you re-enter the room after a discharge?",["Immediately","After ventilation and clearance","After 5 minutes"],1,"The oxygen level must first be back to normal.","v"],
+["What is an arc flash?",["An arc during a short circuit, with extreme heat","A flashing alarm light","A type of fuse"],0,"That's why you wear arc-rated PPE for live work.","v"],
+["Which PPE do you use when working on a battery bank?",["Just work gloves","Insulated tools, face shield, insulating gloves","None, it's only DC"],1,"DC arcs don't extinguish by themselves.","v"],
+["Who appoints a skilled person (VP in Dutch)?",["The client","The employer, via the installation manager","The grid operator"],1,"The appointment is personal and in writing.","v"],
+["What is in a back-out plan?",["Who has a break","How to return to the safe situation if it goes wrong","The cost of the work"],1,"Belongs in every MOP.","v"],
+["Three phases, 230 V, 100 A each. How many kVA?",["23 kVA","69 kVA","100 kVA"],1,"230 × 300 A = 69,000 VA.","r"],
+["100 kVA at cos φ 0.9. How many kW?",["90 kW","100 kW","111 kW"],0,"kW = kVA × cos φ.","r"],
+["IT load 1 MW, PUE 1.5. What is the total consumption?",["1 MW","1.5 MW","0.5 MW"],1,"Total = PUE × IT.","r"],
+["Side A 60 kW, side B 55 kW, capacity per side 100 kW. Is that OK?",["Yes, both under 100","No: 115 kW doesn't fit on one side","Only if the generator runs"],1,"If one side drops, the other must carry 115 kW.","r"],
+["A UPS screen shows 237, 193 and 190 A at 230 V. Roughly how many kVA?",["±60 kVA","±143 kVA","±430 kVA"],1,"230 × 620 A ≈ 143 kVA.","r"],
+["Load 1.2 MW, generators of 500 kW. How many with N+1?",["3","4","5"],1,"Needed: 3 (1.5 MW), plus 1 spare.","r"],
+["What is a perfect PUE?",["0","1,0","2,0"],1,"Then all energy goes to IT.","r"],
+["What does the BMS monitor on chilled water?",["Only the outside temperature","Supply and return temperature, pressure and pumps","Only leaks"],1,"A smaller difference between supply and return can point to too much flow or too little load.","k"],
+["What do you do first on a UPS alarm?",["Reset it","Check the screen/BMS for what the alarm is and whether the load is protected","Disconnect the battery"],1,"Then follow the EOP and escalate.","u"]
+);
+const QCATS=[["all","All"],["s","Power and generators"],["u","UPS and batteries"],["k","Cooling"],["v","Safety and fire"],["r","Calculations"]];
+let qord=[],qi=0,qok=0,qans=false,qcat='all';
+function qStart(){const pool=QZ.map((_,i)=>i).filter(i=>qcat=='all'||QZ[i][4]==qcat);qord=shuffle(pool).slice(0,15);qi=0;qok=0;
+ $('qcats').innerHTML=QCATS.map(c=>`<button class="${c[0]==qcat?'on':''}" data-qc="${c[0]}">${c[1]} (${c[0]=='all'?QZ.length:QZ.filter(q=>q[4]==c[0]).length})</button>`).join('');qShow()}
+$('qcats').addEventListener('click',e=>{const b=e.target.closest('[data-qc]');if(b){qcat=b.dataset.qc;qStart()}});
+function qShow(){
+ const bk='best_'+qcat,best=store.get(bk,0);$('qhead').textContent=QZ.length+' questions. Pick a topic; each round has 15 random questions. Best score here: '+best+'%.';
+ if(qi>=qord.length){const pc=Math.round(qok/qord.length*100);$('qn').textContent='Done';$('qq').textContent='Your score: '+qok+' of '+qord.length+' ('+pc+'%)';$('qo').innerHTML='';$('qe').textContent=pc>=85?'Strong! You can do this in an interview.':'Review the topics you got wrong and try again.';$('qnext').textContent='New round';if(pc>best)store.set(bk,pc);if(pc>=85&&qcat=='all'){learned.quiz=true;store.set('learned',learned);renderNav()}$('qs').textContent='';return}
+ const q=QZ[qord[qi]];qans=false;$('qn').textContent='Question '+(qi+1)+' of '+qord.length;$('qq').textContent=q[0];$('qe').textContent='';
+ $('qo').innerHTML=shuffle(q[1].map((o,k)=>[o,k])).map(p=>`<button data-k="${p[1]}">${p[0]}</button>`).join('');$('qnext').textContent='Next question';$('qs').textContent=qok+' correct';
+}
+$('qo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||qans)return;qans=true;const q=QZ[qord[qi]];const k=+b.dataset.k;
+ [...$('qo').children].forEach(c=>{if(+c.dataset.k==q[2])c.classList.add('right')});if(k!=q[2])b.classList.add('wrong');else qok++;
+ $('qe').textContent=(k==q[2]?'Correct. ':'Not quite. ')+q[3];$('qs').textContent=qok+' correct'});
+$('qnext').onclick=()=>{if(qi>=qord.length){qStart();return}if(!qans){$('qe').textContent='Pick an answer first.';return}qi++;qShow()};
+
+const FC=[["ATS","Automatic transfer switch between grid and generator. Gives the start signal on grid failure."],["Online UPS","Power always flows through rectifier (AC→DC) and inverter (DC→AC). No interruption on grid failure."],["Static bypass","Electronic switch in the UPS that puts the load directly on the grid. Operated from the screen."],["Maintenance bypass","Manual switch (Q2 in the example) that routes power all the way around the UPS."],["DC-bus","DC section of the UPS where the battery is connected. For example ±544 V."],["Busbar","Power rail in the hall that tap-off boxes click onto."],["Tap-off","Tap-off box on the busbar, with protection and the cable to the PDU."],["N+1","What you need plus one spare unit."],["2N","Two fully separate systems that can each carry the whole load."],["3N/2","Distributed redundant: load spread over 3 systems, each ±67% loaded."],["Concurrently maintainable","Maintenance possible without the client noticing. Tier III."],["Fault tolerant","One failure doesn't affect the client. Tier IV."],["MOP","Method of Procedure: one-off planned work with risk, including a back-out plan."],["SOP","Standard Operating Procedure: routine work such as rounds and tests."],["EOP","Emergency Operating Procedure: what to do in an emergency."],["LOTO","Lockout/tagout: your own lock and tag, only you have the key."],["BMS","Building Management System: monitors cooling, temperatures and alarms."],["EPMS","Electrical Power Monitoring System: monitors the power side."],["BMI","Dutch term for the fire alarm system. Separate from the BMS."],["CRAH","Cooling unit in the data hall that cools air with chilled water."],["Chiller","Cools water with compressors (and outside air with free cooling)."],["Dry cooler","Cools water with outside air only, no compressor."],["Free cooling","Cooling with cold outside air only, compressors off."],["IG-55","Extinguishing gas: 50% argon + 50% nitrogen. Oxygen down to ±12–13%."],["Blanking panel","Cover plate for empty rack units, keeps hot and cold air apart."],["Black building test","Actually disconnect the grid and see whether UPS, generators and ATS take over."],["Loadbank","Artificial load to test a generator under load."],["NEN 3140","Dutch standard for safe work on electrical installations (based on EN 50110); five safety rules."]];
+let fi=0,fo=FC.map((_,i)=>i);
+function fShow(){$('fc').classList.remove('flip');const c=FC[fo[fi]];setTimeout(()=>{$('ff').textContent=c[0];$('fb').textContent=c[1]},150);$('fn').textContent=(fi+1)+' / '+FC.length;if(fi==FC.length-1){learned.flash=true;store.set('learned',learned);renderNav()}}
+$('fc').onclick=()=>$('fc').classList.toggle('flip');
+$('fnext').onclick=()=>{fi=(fi+1)%FC.length;fShow()};$('fprev').onclick=()=>{fi=(fi+FC.length-1)%FC.length;fShow()};
+$('fshuf').onclick=()=>{fo=shuffle(fo);fi=0;fShow()};
+addEventListener('keydown',e=>{const s=(location.hash||'').slice(1);if(s=='flash'){if(e.key=='ArrowRight')$('fnext').click();if(e.key=='ArrowLeft')$('fprev').click()}if(s=='ups'){if(e.key=='ArrowRight')$('nx').click();if(e.key=='ArrowLeft')$('pv').click()}});
+
+const IV=[["The grid fails. What happens, from start to finish?",["The online UPS supplies from the battery instantly; the client sees no interruption.","The ATS detects the failure and gives the start signal to the generators.","After ±10–20 s voltage and frequency are stable and the ATS transfers the load to the generator. The battery recharges.","The 15 minutes of autonomy is a buffer in case a generator doesn't start.","When the grid returns, the ATS waits until it has been stable for a few minutes and transfers back. The generator cools down.","Meanwhile I follow everything in the BMS and report the incident."]],
+["What is the difference between N+1 and 2N?",["N+1: what you need plus one spare, for example 4 + 1 generators.","2N: two fully separate systems that each carry everything.","Our client power is 2N via A/B, each with its own UPS and busbar. So we can do maintenance on one side without the client noticing: concurrently maintainable."]],
+["You see a high temperature in a data hall. What do you do?",["Determine the scope in the BMS: one sensor or the whole hall, rising fast or slowly.","Escalate to the supervisor or on-call if it keeps rising.","Check the cooling: are the CRAHs or air handling units running, alarms, chilled water temperature.","Check the airflow: blanking panels, floor tiles, containment doors.","Keep monitoring until stable and log it as an incident."]],
+["Busbar A needs maintenance. How do you approach it?",["Change request and inform clients well in advance (months, a week, a day).","Following the MOP: check that side B is healthy and can carry the whole load.","Switch off the output breaker to busbar A in the UPS distribution board.","LOTO: your own lock and tag.","Test for dead, and the rest of the five rules. Only then start work.","Afterwards switch back following the MOP and check that A is loaded again."]],
+["How do you isolate a UPS for maintenance?",["Check the BMS and have the MOP ready.","UPS to static bypass (screen).","Maintenance bypass closed (hand).","Output open.","Inputs open.","Pull the battery fuses.","LOTO, wait for the capacitors to discharge, test. Only then start work."]],
+["What is a MOP and why does it matter?",["Method of Procedure: a step plan for one-off planned work with risk.","It covers: each step, the order, who does what, risks and a back-out plan.","It matters because one wrong switching action can leave clients without power; this way it doesn't depend on anyone's memory.","Alongside the MOP you have SOPs for routine work and EOPs for emergencies."]],
+["Name the five safety rules.",["Switch off.","Secure against reclosing (LOTO).","Verify it is dead.","Earth and short-circuit.","Shield parts that are still live."]]];
+if($('ivs'))$('ivs').innerHTML=IV.map(q=>`<details class="iv"><summary>${q[0]}</summary><div><ol>${q[1].map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`).join('');
+
+FC.push(["Selectivity","Only the protection directly above the fault trips; the rest keeps running."],["Cast resin transformer","Dry transformer without oil; less fire risk indoors."],["Dyn11","Common transformer vector group: delta primary, star with neutral secondary."],["NEN 3840","Dutch standard for operating high-voltage installations (including MV). Separate appointment needed."],["STS","Static transfer switch: switches single-corded equipment between A and B in milliseconds."],["Open transition","ATS first disconnects, then connects: short interruption."],["Closed transition","ATS briefly in parallel: no interruption. Requires synchronisation."],["Synchronising","Matching voltage, frequency and phase angle before paralleling."],["Load sharing","Generators share the load evenly between them."],["Wet stacking","Unburnt fuel and soot from long periods at light load."],["Fuel polishing","Filtering diesel to remove water and dirt."],["Starter battery","Battery that starts the generator; most common cause of a failed start."],["VRLA","Sealed lead-acid battery, maintenance-free, 12 V blocks of 6 cells."],["Float charge","Continuous charging voltage, ±2.27 V per cell."],["Impedance test","Per-block test without discharging; finds weak blocks."],["Capacity test","Controlled discharge to find the real autonomy."],["Thermal runaway","Chain reaction of overheating in a (Li-ion) battery."],["Eco-modus","UPS normally routes power via the bypass; less protection."],["ASHRAE","Guideline: recommended server inlet temperature 18–27 °C."],["CRAC","Cooling unit with its own compressor and refrigerant."],["Containment","Enclosed cold or hot aisle against recirculation."],["ΔT","Temperature difference, for example between supply and return."],["PUE","Total energy use divided by IT energy use. 1.0 is perfect."],["kVA vs kW","kVA = U × I (apparent), kW = kVA × cos φ (real)."],["cos φ","Power factor: ratio between real and apparent power."],["Arc flash","Arc during a short circuit with extreme heat and pressure."],["Back-out plan","How to return to the safe situation if work goes wrong."],["Diesel bug","Bacterial growth in diesel caused by water."]);
+fo=FC.map((_,i)=>i);
+IV.push(["A client has a server with one power supply. What do you advise?",["Without a second supply there is no redundancy: during maintenance or failure of that side the server goes down.","Options: a server with dual power supplies, or an STS or rack ATS that switches between A and B.","Until then, inform the client before every planned job on that side."]],
+["During a grid failure a generator doesn't start. What do you do?",["Stay calm: the UPS autonomy is running, and with N+1 the other generators can carry the load.","Check the BMS/EPMS for which generator and which alarm.","Follow the EOP: manual start if needed, check starter batteries and fuel.","Escalate immediately to on-call and the supervisor.","Watch load and autonomy; inform clients per procedure.","Afterwards: log the incident and have the cause investigated."]],
+["How do you check a battery bank?",["Visual: swollen or leaking blocks, corrosion, loose connections.","Room temperature, ideally 20–25 °C.","Voltage per block and an impedance or conductance test.","A periodic capacity test to know the real autonomy.","Replace outlier blocks before they weaken the whole string."]],
+["What is PUE and how do you improve it?",["PUE = total energy use / IT energy use. 1.0 is perfect.","Improve with: containment, blanking panels, higher setpoints within ASHRAE, more free cooling, efficient UPSs and pumps."]],
+["A PDU on side A is at 70% of its capacity. A problem?",["Yes, if side B is loaded too: if B fails, A must carry everything.","The rule: A + B together must not exceed what one side can carry.","Report it and rebalance or expand the load with the client."]],
+["What do you check during a daily round?",["BMS: open alarms.","UPS: status, load protected, battery temperature.","Generators: pre-heating, fuel level, starter batteries, no alarms.","Cooling: hall temperatures, CRAHs, leaks.","Fire alarm and suppression system in normal state, not blocked.","Doors, containment and blanking panels; log everything."]],
+["What is the difference between an open and a closed transition ATS?",["Open: first disconnect, then connect. A short interruption, which the UPS covers.","Closed: briefly in parallel, no interruption, but the generator must first synchronise with the grid."]]);
+if($('ivs'))$('ivs').innerHTML=IV.map(q=>`<details class="iv"><summary>${q[0]}</summary><div><ol>${q[1].map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`).join('');
+
+let selOn=1,fault=null;
+const TREE=[[["h","Main breaker","1600 A"]],[["g1","Circuit 1","250 A"],["g2","Circuit 2","250 A"]],[["e1","Final circuit 1a","32 A"],["e2","Final circuit 1b","32 A"]]];
+const PAR={g1:"h",g2:"h",e1:"g1",e2:"g1",h:null};
+function under(id,top){let p=id;while(p){if(p==top)return true;p=PAR[p]}return false}
+function renderTree(){
+ let trip=null;if(fault)trip=selOn?fault:"h";
+ $('tree').innerHTML=TREE.map(r=>'<div class="row">'+r.map(b=>{const st=trip==b[0]?'trip':(trip&&under(b[0],trip)?'dead':'');return `<div><div class="brk ${st}"><b>${b[2]}</b>${b[1]}</div><button class="fault" data-f="${b[0]}">fault here ⚡</button></div>`}).join('')+'</div>').join('');
+ if(!fault){$('selTxt').textContent='Tap "fault here" under a breaker.';return}
+ const n=Object.keys(PAR).filter(k=>under(k,trip)).length;
+ $('selTxt').textContent=selOn?(fault=='h'?'Fault in the main distribution: only the main breaker trips.':'Only the protection directly above the fault trips. The rest keeps running.'):'Not selective: the main breaker trips and everything behind it goes down ('+n+' breakers without power). That\'s why breakers are coordinated with each other.';
+}
+$('tree').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fault=b.dataset.f;renderTree()}});
+$('selMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;selOn=+b.dataset.m;[...$('selMode').children].forEach(c=>c.classList.toggle('on',c==b));renderTree()});
+
+function wave(id,ph){let d='';for(let x=0;x<=360;x+=4){const y=70-50*Math.sin((x*2+ph)*Math.PI/180);d+=(x?'L':'M')+x+' '+y.toFixed(1)}$(id).setAttribute('d',d)}
+function renderPh(){const v=+$('ph').value;$('phv').textContent=v+'°';wave('w1',0);wave('w2',-v);
+ $('phTxt').textContent=v<=10?'Phase angle almost equal: the synchroniser permits closing and the breaker may close.':'Difference too large: closing would cause a huge current surge and a mechanical shock to the generators. Wait until the waves line up.';
+ $('phTxt').style.borderColor=v<=10?'var(--t)':'var(--r)'}
+$('ph').addEventListener('input',renderPh);
+
+let bad=null;
+function renderBat(){$('strings').innerHTML=['A','B','C'].map(s=>`<div class="str"><b>${s}</b><div class="cells">${Array.from({length:40},(_,k)=>`<i data-b="${s}${k}" class="${bad==s+k?'bad':''}" title="Block ${s}${k+1}"></i>`).join('')}</div></div>`).join('');
+ $('batTxt').textContent=bad?'One weak block in string '+bad[0]+' (block '+(+bad.slice(1)+1)+'). In series a string is only as strong as its weakest block: on discharge this block collapses first and the autonomy of the whole string drops. That\'s why you test per block.':'All blocks healthy. Tap a block to simulate a weak one.'}
+$('strings').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){bad=bad==b.dataset.b?null:b.dataset.b;renderBat()}});
+$('tbars').innerHTML=[["20 °C","100%",100],["25 °C","100%",100],["35 °C","±50%",50],["45 °C","±25%",25]].map(t=>`<div class="tb"><b>${t[0]}</b><div class="bar" style="width:${t[2]}%;background:${t[2]<100?(t[2]<50?'var(--r)':'var(--y)'):'var(--t)'}"></div><span>${t[1]}</span></div>`).join('');
+
+const nv=id=>parseFloat(($(id).value||'').replace(',','.'))||0;
+const f1=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
+function calc(){
+ const U=nv('cU'),I=nv('cI1')+nv('cI2')+nv('cI3'),pf=Math.min(Math.max(nv('cPF'),0),1),kva=U*I/1000;
+ $('cRes').innerHTML=`${f1(kva)} kVA<small>${f1(kva*pf)} kW at cos φ ${pf.toFixed(2)} · ${U} V × ${f1(I)} A total</small>`;
+ const a=nv('nA'),b=nv('nB'),c=nv('nC')||1,t=a+b,ok=t<=c;
+ $('nBar').innerHTML=`<span style="width:${Math.min(a/c*100,100)}%;background:var(--t)"></span><span style="width:${Math.max(Math.min(b/c*100,100-a/c*100),0)}%;background:var(--y)"></span>`;
+ $('nRes').innerHTML=`${f1(t)} of ${f1(c)} kW<small style="color:${ok?'var(--t)':'var(--r)'}">${ok?'Fits: one side can carry the whole load.':'Doesn\'t fit: if one side fails, the other is overloaded.'} Turquoise = A, yellow = B.</small>`;
+ const T=nv('pT'),IT=nv('pI');$('pRes').innerHTML=IT?`PUE ${(T/IT).toFixed(2)}<small>${f1(T-IT)} kW goes to cooling, losses and lighting</small>`:'–';
+ const L=nv('gL'),P=nv('gP');if(P){const n=Math.ceil(L/P);$('gRes').innerHTML=`${n+1} generators<small>N = ${n} (${f1(n*P)} kW) + 1 spare</small>`}else $('gRes').textContent='–';
+}
+document.querySelectorAll('.calc input').forEach(i=>i.addEventListener('input',calc));
+
+
+const HS={status:"LOAD PROTECTED: the client is fed via the inverter. All is well. If something else shows here, such as a bypass message, the client is not protected.",
+byp:"Bypass input (via K6): 229, 230 and 231 V at 50.0 Hz. This supply is only used when the UPS goes to static bypass.",
+rin:"Rectifier input (via K4): 227, 230 and 230 V at 50.0 Hz. This is the supply the UPS is running on now.",
+k6:"K6: the switch in the bypass input. When isolating you open it together with K4.",
+st:"Static bypass: electronic switch. Switches on automatically on a UPS fault or overload. When isolating you switch it on manually from the screen first.",
+q2:"Q2: the maintenance bypass, the detour around the whole UPS. Here it is open (slanted line). When isolating you close it by hand.",
+k4:"K4: the switch in the rectifier input.",
+rect:"Rectifier: turns alternating current (AC) into direct current (DC).",
+inv:"Inverter: turns the direct current back into clean alternating current for the client.",
+bat:"Battery charger/converter with the battery below it. Connected to the DC bus between rectifier and inverter. If the grid fails, the battery supplies here instantly.",
+k7:"K7: the switch after the inverter.",
+q1:"Q1: the output switch. When isolating you open it after Q2 is closed.",
+load:"LOAD: the client, behind Q1.",
+out:"Output to the client: L1 41.5 A (16%), L2 67.9 A (25%), L3 90.8 A (33%). Total 230 V × 200 A ≈ 46 kVA. L3 carries more than twice as much as L1: the phases are unbalanced.",
+binfo:"Battery: Ub 571 V is the voltage, Ib 0.3 A the small charging current (battery is full, float charge only). Autonomy 41 min: how long the battery lasts at the current, low load."};
+document.querySelector('.scr svg').addEventListener('click',e=>{const g=e.target.closest('[data-hs]');if(!g)return;document.querySelectorAll('.scr .hs').forEach(x=>x.classList.toggle('on',x==g));$('hsTxt').textContent=HS[g.dataset.hs]});
+const SQ=[
+["Which block on the left is the supply the UPS is running on now?",["The top one (bypass, K6)","The bottom one (rectifier, K4)","Both at once"],1,"Power flows via K4 through the rectifier. The bypass input is the reserve."],
+["Roughly how many kVA is this UPS supplying?",["±21 kVA","±46 kVA","±140 kVA"],1,"230 V × (41.5 + 67.9 + 90.8 A) = 230 × 200 ≈ 46,000 VA."],
+["Which phase carries the most load?",["L1","L2","L3"],2,"L3 with 90.8 A (33%). New connections preferably go on L1."],
+["Ib is 0.3 A. What does that mean?",["The battery is discharging","The battery is full and gets a small float current","The battery is faulty"],1,"On another screen it was 6.3 A: then it was still recharging."],
+["Why is the autonomy 41 minutes here?",["The battery is new","The load is low, so the battery lasts longer","The generator is helping"],1,"Less load = more minutes. At full load it is much shorter."],
+["90.8 A is 33%. Roughly how big is this UPS?",["±60 kVA","±200 kVA","±500 kVA"],1,"100% ≈ 90.8 / 0.33 ≈ 275 A per phase. 3 × 230 V × 275 A ≈ 190 kVA, so probably a UPS of around 200 kVA."],
+["Q2 is open and it says LOAD PROTECTED. How does the power flow?",["K6, static bypass, Q1","K4, rectifier, inverter, K7, Q1","Via Q2 around the UPS"],1,"That is normal online operation."],
+["What do you see when the UPS goes to static bypass?",["Nothing changes","No more LOAD PROTECTED; power flows via K6 and the static bypass","Q2 closes by itself"],1,"The client is then directly on the grid and no longer protected."]];
+let sqi=0,sqok=0,sqa=false;
+function sqShow(){if(sqi>=SQ.length){$('sqn').textContent='Done';$('sqq').textContent=sqok+' of '+SQ.length+' correct';$('sqo').innerHTML='';$('sqe').textContent=sqok>=7?'You can read this screen.':'Tap the parts of the screen again and try once more.';$('sqnext').textContent='Again';$('sqs').textContent='';if(sqok>=7){learned.scherm=true;store.set('learned',learned);renderNav()}return}
+ const q=SQ[sqi];sqa=false;$('sqn').textContent='Question '+(sqi+1)+' of '+SQ.length;$('sqq').textContent=q[0];$('sqe').textContent='';$('sqo').innerHTML=shuffle(q[1].map((o,k)=>[o,k])).map(p=>`<button data-k="${p[1]}">${p[0]}</button>`).join('');$('sqnext').textContent='Next question';$('sqs').textContent=sqok+' correct'}
+$('sqo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||sqa)return;sqa=true;const q=SQ[sqi],k=+b.dataset.k;[...$('sqo').children].forEach(c=>{if(+c.dataset.k==q[2])c.classList.add('right')});if(k!=q[2])b.classList.add('wrong');else sqok++;$('sqe').textContent=(k==q[2]?'Correct. ':'Not quite. ')+q[3];$('sqs').textContent=sqok+' correct'});
+$('sqnext').onclick=()=>{if(sqi>=SQ.length){sqi=0;sqok=0;sqShow();return}if(!sqa){$('sqe').textContent='Pick an answer first.';return}sqi++;sqShow()};
+sqShow();
+const EZ={
+scherm:["Reading the screen","Read the screen like a map: power comes in on the left, the UPS is in the middle, power goes to the client on the right, and the battery is at the bottom. At the top, one word tells you whether all is well.",["<b>In on the left, out on the right, battery below</b>.","Ib small = battery full. Ib larger = battery recharging. On grid failure the battery supplies power instead.","Less load = longer autonomy.","Size of the UPS: <b>current divided by the percentage</b> = 100% per phase.","Green LOAD PROTECTED = client safe. Anything else = look immediately."]],
+stroom:["Power chain","Power comes from the grid at very high voltage. The transformer makes it smaller. The ATS is the switch that chooses between grid and generator. The UPS is a big power bank that never falters. Via the power rail (busbar) and the power strip (PDU) it reaches the rack. Every rack has two such routes, A and B. If one is closed, the power simply flows via the other.",["Order: <b>G</b>reat <b>T</b>rains <b>A</b>lways <b>U</b>se <b>B</b>ig <b>T</b>racks <b>P</b>roperly = Grid, Transformer, ATS, UPS, Busbar, Tap-off box, PDU.","A and B are two roads home: if one is closed, you take the other.","UPS = the power bank, generator = the power plant, ATS = the railway switch."]],
+ms:["Medium voltage","The grid delivers power at very high pressure: 10,000 volts. The transformer is a pressure reducer that turns it into 400 volts. Selectivity means: if a fuse blows in one room, the rest of the house stays on.",["Selective = just like the fuse box at home: only that room's circuit goes off.","MV = <b>M</b>ust be <b>V</b>etted: no MV appointment, no switching.","400 between phases, 230 to neutral: the bigger number spans <b>two</b> phases."]],
+gen:["Generators","The generator is a big diesel engine that makes power when the grid is gone. Starting takes about 10 to 20 seconds; the UPS bridges that time. If there are several generators, they must move exactly in step before they may join, like dancers who only start together on the same beat.",["Synchronising = <b>VFP</b>: Voltage, Frequency, Phase equal.","No starter battery, no start: check it every round.","Open = briefly let go (gap), closed = briefly hold hands.","A diesel that is never allowed to work hard starts to soot up: that's wet stacking. Give it a hard workout now and then with a load bank."]],
+ups:["UPS","The UPS sits between the grid and the client, like a smart power bank. Normally all power flows through it. If the grid fails, the battery takes over instantly, without the client noticing. If the UPS itself needs maintenance, you first route the power around it and then disconnect it completely.",["<b>Screen first, then hand</b>: static bypass on the screen, then Q2 by hand.","Isolation order: <b>S</b>am <b>H</b>as <b>O</b>nly <b>I</b>ce <b>B</b>efore <b>L</b>unch <b>M</b>ostly = Static, Hand (Q2), Output, Input, Battery, LOTO, Measure.","Q2 is the detour around the UPS.","Output first, then input: you work from the client back to the grid."]],
+bat:["Batteries","A battery string is a chain of 40 links. If one link is weak, the whole chain is weak. That's why you test every block separately. And batteries don't like heat: the warmer the room, the faster they wear out.",["Heat is poison: <b>10 degrees warmer = half the life</b>.","40 blocks × 13.6 volts ≈ 544 volts.","A chain is only as strong as its weakest link.","Even when everything is off: the battery is never off until the fuses are out."]],
+red:["Redundancy","N is exactly what you need. N+1 is a spare wheel in the boot. 2N is a second, complete car in the garage. A rack with two complete routes (A and B) is 2N.",["<b>+1 = spare wheel, 2N = second car</b>.","Tier III = maintenance without anyone noticing. Tier IV = can take a hit.","Higher Tier = more spare = more expensive."]],
+koel:["Cooling","Cooling is a loop. On the roof, water is made cold. That cold water goes to the hall and cools the air there. The cold air cools the servers. The water is now warm and goes back to the roof.",["<b>CRAC</b> has a <b>C</b>ompressor, <b>CRAH</b> has <b>H</b>₂O (water).","Cold in front, warm behind: servers drink cold air at the front and blow warm air out the back.","ASHRAE 18–27 °C: as warm as a nice summer's day.","Blanking panel = taping a hole shut, so warm air can't sneak back."]],
+brand:["Fire and suppression","Fire needs oxygen. The suppression gas pushes part of the oxygen away, so the fire suffocates. People can cope with that air for a very short time, but you must get out immediately.",["BMS = the <b>building</b>, BMI (Dutch fire alarm) = <b>I</b> for Inferno.","IG-55: the 55 says it all: half argon, half nitrogen (50/50).","Working in the room? Turn the key: blocked.","First check the room is empty, only then release."]],
+veilig:["Safety","Before you work on something: switch it off, make sure nobody can switch it back on, test that it really is off, make it extra safe with earthing, and cover whatever is still live. For planned work you first write a step plan, with a plan B.",["The five rules are the <b>5 S's</b>: Switch off, Secure (lock), Sure it's dead (test), Short-circuit and earth, Shield live parts.","LOTO: <b>your lock, your key, your life</b>.","SOP = Standard, every day. MOP = once, with plan B. EOP = Emergency."]],
+reken:["Calculations","kVA is everything that goes through the cable. kW is what is actually used usefully. PUE says how much extra power the building uses on top of the servers.",["<b>Beer with foam</b>: the whole glass is kVA, the beer without foam is kW, the foam is the difference.","PUE 1.5: for every euro of power for servers, another 50 cents for cooling and the rest.","2N rule: <b>A + B together ≤ what one side can carry</b>.","Generators: divide the load by one generator, round up, plus one."]]
+};
+Object.keys(EZ).forEach(k=>{const sec=$(k);if(!sec)return;const lead=sec.querySelector('.lead');const e=EZ[k];
+ lead.insertAdjacentHTML('afterend',`<div class="simple"><div class="jj"><h4>In plain words</h4><p>${e[1]}</p></div><div class="eb"><h4>Memory tricks</h4><ul>${e[2].map(x=>'<li>'+x+'</li>').join('')}</ul></div></div>`)});
+$('eblist').innerHTML=Object.keys(EZ).map(k=>`<div class="card"><h3>${EZ[k][0]}</h3><ul class="facts">${EZ[k][2].map(x=>'<li>'+x+'</li>').join('')}</ul><button class="btn" data-go="${k}" style="margin-top:6px">Go to ${EZ[k][0].toLowerCase()} →</button></div>`).join('');
+
+renderScen();renderUps();resetOrder();qStart();fShow();renderTree();renderPh();renderBat();calc();route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('.calc input,#ph').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
